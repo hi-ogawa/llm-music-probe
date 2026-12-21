@@ -12,7 +12,7 @@ Orchestral arrangement of Koji Kondo's *Song of Storms* (Ocarina of Time) in D m
 | 37–52 | 108–156 | Theme II (First Surge) | Arranged D minor statement, `f` to `ff`, with ornamental turns, passing fills, and a soaring `G5` peak on the second half. At bar 52 the brass, percussion, and winds cut out abruptly, leaving a hushed D minor ring. |
 | 53–68 | 156–204 | Eye of the Storm (Piano) | Acoustic Grand Piano takes over the melody in a hushed, rhythmically stretched 3/4 nocturne over extended harmony (`Dm9–Bbmaj7–C6–Am7–Gm9–Fmaj7–Em7b5–A7sus4`) with sparse solo cello and flute echoes. From bar 61 the piano turns urgent as strings, horns, and timpani creep back in and pivot through `C7b9` into F minor. |
 | 69–84 | 204–252 | Climax (F Minor Tempest) | Modulated up a minor 3rd to F minor, `ff` to `fff`, with an arranged heroic contour peaking at `Bb5`. Choir Aahs enter as a second chordal layer alongside full brass, driving 8th-note strings, tremolo, harp sweeps, timpani, and orchestra percussion. Bars 83–84 pivot back through `Edim7` and `A7b9`. |
-| 85–96 | 252–288 | Resolution & Coda | Compact cathartic release back into D minor (bars 85–90), peeling away brass and choir to oboe and piano, then dissolving into the lone celesta windmill (`Dm–Em–F–Em–Dm`) with a 1-bar decay tail at bar 96 so the loop wraps cleanly to beat 0. |
+| 85–96 | 252–288 | Resolution & Loop Turnaround | Compact cathartic release back into D minor (bars 85–88), peeling away brass and choir to oboe and piano, then settling into two continuous `Dm–Em–F–Em` windmill cycles (bars 89–96) that match bar 1's texture and dynamics for a seamless loop. |
 
 ## Orchestration and GM Density Choices
 

@@ -440,21 +440,25 @@ function addWaltzPizz(bar, chordName, v = 76) {
   pizz.addChord(c.mid.slice(0, 3), b(bar, 2), 0.4, vel(v, -10));
 }
 
-function addHarpWaltz(bar, chordName, v = 70, pattern = "rising") {
+function addHarpWaltz(bar, chordName, v = 70, pattern = "rising", maxBeat = 288) {
   const arp = CHORDS[chordName].arp;
+  const emit = (pitch, start, dur, velocity) => {
+    const clampedDur = Math.min(dur, maxBeat - start - 0.02);
+    if (clampedDur > 0.05) harp.addNote(pitch, start, clampedDur, velocity);
+  };
   if (pattern === "rising") {
     for (let i = 0; i < 6; i++) {
-      harp.addNote(arp[i % arp.length], b(bar, i * 0.5), 0.75, vel(v, i === 0 ? 8 : -4 + i));
+      emit(arp[i % arp.length], b(bar, i * 0.5), 0.75, vel(v, i === 0 ? 8 : -4 + i));
     }
   } else if (pattern === "swirl") {
     const idx = [0, 1, 2, 4, 3, 2];
     for (let i = 0; i < 6; i++) {
-      harp.addNote(arp[idx[i]], b(bar, i * 0.5), 0.65, vel(v, i === 0 ? 10 : -2));
+      emit(arp[idx[i]], b(bar, i * 0.5), 0.65, vel(v, i === 0 ? 10 : -2));
     }
   } else if (pattern === "storm") {
     for (let i = 0; i < 6; i++) {
       const p = midi(arp[i % arp.length]) + (i >= 4 ? 12 : 0);
-      harp.addNote(p, b(bar, i * 0.5), 0.8, vel(v, i === 0 ? 12 : 2));
+      emit(p, b(bar, i * 0.5), 0.8, vel(v, i === 0 ? 12 : 2));
     }
   }
 }
@@ -1031,22 +1035,22 @@ for (let i = 0; i < 16; i++) {
 }
 
 // ===========================================================================
-// SECTION G: Compact Resolution & Windmill Coda (Bars 85–96, Beats 252–288, ff -> pp)
-// Bars 85–90: Cathartic D minor release peeling quickly to Piano & Oboe
-// Bars 91–96: Lone Windmill motif (Dm–Em–F–Em–Dm) + 1-bar decay tail at bar 96
+// SECTION G: Compact Resolution & Continuous Windmill Loop (Bars 85–96, Beats 252–288)
+// Bars 85–88: Cathartic D minor release peeling quickly to Piano & Oboe
+// Bars 89–96: Two seamless Dm–Em–F–Em windmill cycles settling into Bar 1's exact texture
 // ===========================================================================
-const RESOLVE_CHORDS = ["Dm", "Bb", "Gm7", "A7sus4", "Dm", "Em"];
+const RESOLVE_CHORDS = ["Dm", "Bb", "Gm7", "A7sus4"];
 perc.addNote(CRASH, b(85, 0), 2.8, 120);
 
-violin.rampCC(11, b(85, 0), b(91, 0), 118, 60, 0.5);
-flute.rampCC(11, b(85, 0), b(91, 0), 114, 62, 0.5);
+violin.rampCC(11, b(85, 0), b(89, 0), 118, 60, 0.5);
+flute.rampCC(11, b(85, 0), b(89, 0), 114, 62, 0.5);
 trumpet.rampCC(11, b(85, 0), b(87, 0), 114, 72, 0.5);
-horns.rampCC(11, b(85, 0), b(89, 0), 114, 64, 0.5);
-trombone.rampCC(11, b(85, 0), b(87, 0), 112, 66, 0.5);
-choir.rampCC(11, b(85, 0), b(89, 0), 114, 46, 0.5);
-strings.rampCC(11, b(85, 0), b(95, 0), 112, 48, 1.0);
-tremolo.rampCC(11, b(85, 0), b(96, 0), 104, 26, 1.0);
-cello.rampCC(11, b(85, 0), b(93, 0), 108, 60, 1.0);
+horns.rampCC(11, b(85, 0), b(89, 0), 114, 60, 0.5);
+trombone.rampCC(11, b(85, 0), b(87, 0), 112, 60, 0.5);
+choir.rampCC(11, b(85, 0), b(89, 0), 114, 45, 0.5);
+strings.rampCC(11, b(85, 0), b(93, 0), 112, 52, 1.0);
+tremolo.rampCC(11, b(85, 0), b(93, 0), 104, 26, 1.0);
+cello.rampCC(11, b(85, 0), b(93, 0), 108, 64, 1.0);
 oboe.rampCC(11, b(87, 0), b(91, 0), 82, 60, 0.5);
 
 // Cathartic closing phrase (Bars 85–89)
@@ -1057,7 +1061,7 @@ flute.addNote("D6", b(85, 0), 2.8, 110);
 flute.addNote("F5", b(86, 0), 2.8, 92);
 trumpet.addNote("D5", b(85, 0), 2.6, 112);
 
-// Oboe + Piano gently close the phrase across bars 87–89
+// Oboe + Piano gently close the phrase onto bar 89 (Dm) as the windmill resumes
 oboe.addNote("G4", b(87, 0), 0.95, 80);
 oboe.addNote("F4", b(87, 1.0), 0.95, 76);
 oboe.addNote("G4", b(87, 2.0), 0.95, 74);
@@ -1074,7 +1078,7 @@ piano.addChord(["A2", "E3", "G3", "D4", "A4"], b(88, 0), 1.8, 70, 0.05);
 piano.addChord(["A2", "E3", "G3", "C#4", "E4"], b(88, 2.0), 0.9, 64, 0.04);
 piano.addChord(["D2", "A2", "D3", "F4", "A4"], b(89, 0), 2.8, 62, 0.06);
 
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 4; i++) {
   const bar = 85 + i;
   const ch = RESOLVE_CHORDS[i];
   const c = CHORDS[ch];
@@ -1085,11 +1089,9 @@ for (let i = 0; i < 6; i++) {
   addWaltzPizz(bar, ch, vel(v - 8));
   contrabass.addNote(c.bass, b(bar, 0), 2.7, vel(v - 6));
   cello.addNote(c.low[0], b(bar, 0), 2.7, vel(v - 8));
+  choir.addChord(c.mid.slice(0, 3), b(bar, 0), 2.8, vel(v - 12));
+  horns.addChord([c.low[1], c.mid[0]], b(bar, 0), 2.8, vel(v - 6));
 
-  if (i < 4) {
-    choir.addChord(c.mid.slice(0, 3), b(bar, 0), 2.8, vel(v - 12));
-    horns.addChord([c.low[1], c.mid[0]], b(bar, 0), 2.8, vel(v - 6));
-  }
   if (i < 2) {
     trombone.addChord([safeTromboneBass(c.bass), c.low[1]], b(bar, 0), 2.7, vel(v - 8));
     perc.addNote(BD, b(bar, 0), 0.5, vel(v));
@@ -1098,33 +1100,28 @@ for (let i = 0; i < 6; i++) {
   }
 }
 
-// Bars 91–96: Lone Windmill Coda (Dm | Em | F | Em | Dm | decay tail)
-const CODA_CHORDS = ["Dm", "Em", "F", "Em", "Dm"];
-tremolo.addChord(["A5", "D6"], b(91, 0), 14.5, 44);
+// Bars 89–96: Two continuous Dm–Em–F–Em windmill cycles wrapping seamlessly into Bar 1 (Dm)
+const CODA_CHORDS = ["Dm", "Em", "F", "Em", "Dm", "Em", "F", "Em"];
+tremolo.addChord(["A5", "D6"], b(89, 0), 23.8, 52);
 
-for (let i = 0; i < 5; i++) {
-  const bar = 91 + i;
+for (let i = 0; i < 8; i++) {
+  const bar = 89 + i;
   const ch = CODA_CHORDS[i];
   const c = CHORDS[ch];
-  const baseV = 64 - i * 5;
+  // Settle smoothly from 70 down to 56 so Bar 96 (Em) flows straight into Bar 1 (Dm, vel 56)
+  const baseV = Math.round(70 - i * 2);
 
+  celesta.addNote(midi(c.mid[0]) + 12, b(bar, 0), 0.9, vel(baseV, 6));
+  celesta.addNote(midi(c.mid[1]) + 12, b(bar, 1.0), 0.9, vel(baseV, -2));
+  celesta.addNote(midi(c.mid[2]) + 12, b(bar, 2.0), 0.9, vel(baseV, 2));
+  addHarpWaltz(bar, ch, Math.round(64 - i * 1.7), "swirl");
+  addWaltzPizz(bar, ch, Math.round(66 - i * 1.7));
+
+  // Low strings & sustained bed fade out across bars 89–92, leaving pure Intro texture on 93–96
   if (i < 4) {
-    celesta.addNote(midi(c.mid[0]) + 12, b(bar, 0), 0.9, vel(baseV, 4));
-    celesta.addNote(midi(c.mid[1]) + 12, b(bar, 1.0), 0.9, vel(baseV, -2));
-    celesta.addNote(midi(c.mid[2]) + 12, b(bar, 2.0), 0.9, vel(baseV, 0));
-    addHarpWaltz(bar, ch, baseV - 4, "swirl");
-    addWaltzPizz(bar, ch, baseV - 2);
-    if (i < 2) {
-      contrabass.addNote(c.bass, b(bar, 0), 2.6, vel(baseV - 6));
-      cello.addNote(c.low[1], b(bar, 0), 2.6, vel(baseV - 6));
-    }
-  } else {
-    // Bar 95: final quiet Dm chord (Bar 96 left as clean 1-bar decay tail)
-    celesta.addChord(["D5", "F5", "A5", "D6"], b(95, 0), 2.6, 50, 0.08);
-    harp.addChord(["D3", "A3", "D4", "F4", "A4"], b(95, 0), 2.6, 46, 0.06);
-    pizz.addNote("D3", b(95, 0), 0.8, 48);
-    contrabass.addNote("D2", b(95, 0), 2.5, 46);
-    strings.addChord(["D4", "F4", "A4"], b(95, 0), 2.5, 44);
+    strings.addChord(c.mid.slice(0, 3), b(bar, 0), 2.8, vel(64 - i * 6));
+    contrabass.addNote(c.bass, b(bar, 0), 2.6, vel(66 - i * 5));
+    cello.addNote(c.low[1], b(bar, 0), 2.6, vel(64 - i * 5));
   }
 }
 
@@ -1152,7 +1149,7 @@ const project = {
     "- **Theme II (37–52):** Arranged D minor melody with ornamental turns and a soaring `G5` peak, then an abrupt hushed drop at bar 52.",
     "- **Eye of the Storm (53–68):** Calm Acoustic Grand Piano solo waltz with sparse cello/flute echoes, rebuilding through `C7b9` into F minor.",
     "- **Storm Climax (69–84):** Arranged F minor tutti with choir, full brass, and percussion peaking at `Bb5`, returning via `Edim7 -> A7b9`.",
-    "- **Resolution & Coda (85–96):** Compact D minor release dissolving into the lone celesta windmill with a 1-bar decay tail.",
+    "- **Resolution & Loop Turnaround (85–96):** Compact D minor release settling into two continuous `Dm–Em–F–Em` windmill cycles that wrap straight back into bar 1.",
   ].join("\n"),
   tempo: 168,
   timeSignature: { numerator: 3, denominator: 4 },
