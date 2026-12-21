@@ -20,6 +20,8 @@ function midi(name) {
 
 // 1-based bar, 0-based beat within bar (3/4 -> beats 0, 1, 2)
 const BEATS_PER_BAR = 3;
+const TOTAL_BARS = 104;
+const TOTAL_BEATS = TOTAL_BARS * BEATS_PER_BAR; // 312
 function b(bar, beatInBar = 0) {
   return (bar - 1) * BEATS_PER_BAR + beatInBar;
 }
@@ -440,7 +442,7 @@ function addWaltzPizz(bar, chordName, v = 76) {
   pizz.addChord(c.mid.slice(0, 3), b(bar, 2), 0.4, vel(v, -10));
 }
 
-function addHarpWaltz(bar, chordName, v = 70, pattern = "rising", maxBeat = 288) {
+function addHarpWaltz(bar, chordName, v = 70, pattern = "rising", maxBeat = TOTAL_BEATS) {
   const arp = CHORDS[chordName].arp;
   const emit = (pitch, start, dur, velocity) => {
     const clampedDur = Math.min(dur, maxBeat - start - 0.02);
@@ -805,27 +807,30 @@ for (let i = 0; i < 16; i++) {
 }
 
 // ===========================================================================
-// SECTION E: Eye of the Storm — Calm Piano Interlude (Bars 53–68, Beats 156–204)
-// Bars 53–60: Solo Grand Piano nocturne/waltz (pp -> mp) with sparse cello/flute echoes
-// Bars 61–68: Piano + creeping storm strings building through C7b9 into F minor climax!
+// SECTION E: Eye of the Storm — 24-Bar Chamber-to-Symphonic Arc (Bars 53–76)
+//   Stage 1 (53–60): Piano & Cello Duet (pp -> mp)
+//   Stage 2 (61–68): String Ensemble Blooms (mp -> mf, no brass/percussion)
+//   Stage 3 (69–76): Symphonic Surge into F Minor (mf -> ff)
 // ===========================================================================
 const PIANO_CALM_CHORDS = [
   "Dm9", "Bbmaj7", "C6", "Am7",
   "Gm9", "Fmaj7", "Em7b5", "A7sus4",
+];
+const STRING_BLOOM_CHORDS = [
+  "Dm", "Bbmaj7", "C", "Am7",
+  "Bb", "F/A", "Gm7", "A7",
 ];
 const PIANO_BUILD_CHORDS = [
   "Dm", "Bb", "Gm7", "C7",
   "Fm/C", "Db", "Bbm7", "C7b9",
 ];
 
-// Piano right-hand lyrical, rhythmically arranged melody (Bars 53–60)
+// --- Stage 1 (Bars 53–60): Piano & Cello Duet ---
 const PIANO_MELODY_CALM = [
-  // Stretched, tender ballad-waltz phrasing of the Song of Storms motif
   [53, 0.0, 0.95, "D4", 66], [53, 1.0, 0.95, "F4", 70], [53, 2.0, 0.95, "A4", 72],
   [54, 0.0, 1.9, "D5", 78], [54, 2.0, 0.95, "C5", 70],
   [55, 0.0, 1.4, "E5", 76], [55, 1.5, 0.45, "F5", 72], [55, 2.0, 0.95, "E5", 70],
   [56, 0.0, 0.95, "C5", 68], [56, 1.0, 1.9, "A4", 66],
-  // Tender re-contoured second phrase
   [57, 0.0, 0.95, "A4", 70], [57, 1.0, 0.95, "Bb4", 74], [57, 2.0, 0.95, "D5", 78],
   [58, 0.0, 1.9, "C5", 76], [58, 2.0, 0.95, "A4", 70],
   [59, 0.0, 0.95, "G4", 70], [59, 1.0, 0.95, "F4", 68], [59, 2.0, 0.95, "G4", 72],
@@ -835,13 +840,11 @@ for (const [bar, beatOff, dur, noteName, v] of PIANO_MELODY_CALM) {
   piano.addNote(noteName, b(bar, beatOff), dur * 1.05, v);
 }
 
-// Piano left-hand rolling 3/4 nocturne accompaniment (Bars 53–60) + sustain pedal per bar
 for (let i = 0; i < 8; i++) {
   const bar = 53 + i;
   const ch = PIANO_CALM_CHORDS[i];
   const c = CHORDS[ch];
   const v = 54 + i * 2;
-  // Clean sustain pedal reset on each bar
   piano.setCC(64, b(bar, 0.05), 110);
   piano.setCC(64, b(bar, 2.85), 0);
 
@@ -852,39 +855,107 @@ for (let i = 0; i < 8; i++) {
   piano.addNote(c.mid[2], b(bar, 2.0), 0.9, vel(v, -4));
 }
 
-// Sparse solo Cello & Flute echoes during the calm piano section (Bars 55–60)
-cello.rampCC(11, b(53, 0), b(61, 0), 56, 74, 1.0);
-flute.rampCC(11, b(53, 0), b(61, 0), 54, 72, 1.0);
-cello.addNote("E3", b(55, 1.0), 1.9, 64);
-cello.addNote("A3", b(56, 1.0), 1.9, 66);
-cello.addNote("G3", b(57, 0.0), 2.8, 68);
-cello.addNote("F3", b(58, 0.0), 2.8, 66);
-cello.addNote("E3", b(59, 0.0), 2.8, 66);
-cello.addNote("A3", b(60, 0.0), 2.8, 70);
+// Expressive continuous Cello tenor counter-melody in dialogue with Piano (Bars 53–60)
+cello.rampCC(11, b(53, 0), b(61, 0), 62, 86, 0.5);
+const CELLO_DUET_E1 = [
+  [53, 2.0, 0.48, "A3", 66], [53, 2.5, 0.48, "G3", 68],
+  [54, 0.0, 0.95, "F3", 72], [54, 1.0, 0.48, "G3", 74], [54, 1.5, 0.48, "A3", 76], [54, 2.0, 0.95, "Bb3", 78],
+  [55, 0.0, 0.95, "A3", 76], [55, 1.0, 0.95, "G3", 74], [55, 2.0, 0.95, "E3", 70],
+  [56, 0.0, 0.48, "E3", 70], [56, 0.5, 0.48, "G3", 74], [56, 1.0, 0.95, "A3", 78], [56, 2.0, 0.95, "C4", 82],
+  [57, 0.0, 1.45, "D4", 84], [57, 1.5, 0.48, "C4", 80], [57, 2.0, 0.95, "Bb3", 78],
+  [58, 0.0, 0.95, "A3", 78], [58, 1.0, 0.48, "G3", 74], [58, 1.5, 0.48, "F3", 72], [58, 2.0, 0.95, "E3", 70],
+  [59, 0.0, 0.95, "D3", 72], [59, 1.0, 0.95, "G3", 76], [59, 2.0, 0.95, "Bb3", 80],
+  [60, 0.0, 1.45, "A3", 82], [60, 1.5, 0.48, "G3", 78], [60, 2.0, 0.95, "E3", 76],
+];
+for (const [bar, beatOff, dur, noteName, v] of CELLO_DUET_E1) {
+  cello.addNote(noteName, b(bar, beatOff), dur * 1.02, v);
+}
 
-flute.addNote("E5", b(56, 1.0), 1.8, 62);
-flute.addNote("A5", b(58, 1.0), 1.8, 64);
-flute.addNote("E5", b(60, 1.0), 1.8, 66);
+// Distant Flute breath echoes on phrase ends
+flute.rampCC(11, b(53, 0), b(61, 0), 52, 68, 1.0);
+flute.addNote("E5", b(56, 1.0), 1.8, 60);
+flute.addNote("E5", b(60, 1.0), 1.8, 64);
 
-// Hushed distant tremolo shimmer under bars 57–60
-tremolo.rampCC(11, b(57, 0), b(61, 0), 30, 56, 1.0);
-tremolo.addChord(["A5", "D6"], b(57, 0), 11.8, 48);
+// --- Stage 2 (Bars 61–68): String Ensemble Blooms (legato strings + flowing piano, no brass/perc) ---
+strings.rampCC(11, b(61, 0), b(69, 0), 54, 94, 0.5);
+violin.rampCC(11, b(61, 0), b(69, 0), 66, 98, 0.5);
+cello.rampCC(11, b(61, 0), b(69, 0), 82, 100, 0.5);
+tremolo.rampCC(11, b(61, 0), b(69, 0), 32, 68, 0.5);
+flute.rampCC(11, b(65, 0), b(69, 0), 68, 86, 0.5);
+oboe.rampCC(11, b(65, 0), b(69, 0), 68, 86, 0.5);
 
-// Bars 61–68: Piano turns urgent & orchestral storm creeps back in, pivoting to F minor!
-strings.rampCC(11, b(61, 0), b(69, 0), 52, 114, 0.5);
-tremolo.rampCC(11, b(61, 0), b(69, 0), 56, 112, 0.5);
-horns.rampCC(11, b(61, 0), b(69, 0), 66, 114, 0.5);
-trombone.rampCC(11, b(65, 0), b(69, 0), 76, 112, 0.5);
-cello.rampCC(11, b(61, 0), b(69, 0), 74, 114, 0.5);
-flute.rampCC(11, b(61, 0), b(69, 0), 72, 114, 0.5);
-violin.rampCC(11, b(61, 0), b(69, 0), 66, 116, 0.5);
-trumpet.rampCC(11, b(67, 0), b(69, 0), 86, 114, 0.5);
+// Violin soaring, bittersweet lyrical variation (Bars 61–68)
+const VIOLIN_BLOOM_E2 = [
+  [61, 0.0, 0.95, "D5", 78], [61, 1.0, 0.95, "F5", 82], [61, 2.0, 0.95, "A5", 86],
+  [62, 0.0, 1.45, "F5", 86], [62, 1.5, 0.48, "D5", 82], [62, 2.0, 0.95, "C5", 80],
+  [63, 0.0, 0.95, "E5", 86], [63, 1.0, 0.95, "G5", 90], [63, 2.0, 0.48, "F5", 86], [63, 2.5, 0.48, "E5", 84],
+  [64, 0.0, 0.95, "C5", 84], [64, 1.0, 1.9, "A4", 82],
+  [65, 0.0, 0.95, "D5", 88], [65, 1.0, 0.95, "F5", 92], [65, 2.0, 0.95, "Bb5", 96],
+  [66, 0.0, 1.45, "A5", 96], [66, 1.5, 0.48, "F5", 90], [66, 2.0, 0.95, "C5", 88],
+  [67, 0.0, 0.95, "D5", 92], [67, 1.0, 0.95, "Bb4", 88], [67, 2.0, 0.95, "G4", 86],
+  [68, 0.0, 0.95, "A4", 90], [68, 1.0, 0.95, "C#5", 94], [68, 2.0, 0.95, "E5", 98],
+];
+for (const [bar, beatOff, dur, noteName, v] of VIOLIN_BLOOM_E2) {
+  violin.addNote(noteName, b(bar, beatOff), dur * 1.03, v);
+  if (bar >= 65) {
+    flute.addNote(noteName, b(bar, beatOff), dur, vel(v, -12));
+  }
+}
+
+// Cello continues rich legato counter-line across Stage 2 (Bars 61–68)
+const CELLO_BLOOM_E2 = [
+  [61, 0.0, 1.45, "A3", 80], [61, 1.5, 0.48, "F3", 78], [61, 2.0, 0.95, "D3", 76],
+  [62, 0.0, 0.95, "F3", 80], [62, 1.0, 0.95, "A3", 84], [62, 2.0, 0.95, "Bb3", 86],
+  [63, 0.0, 0.95, "G3", 84], [63, 1.0, 0.95, "C4", 88], [63, 2.0, 0.95, "B3", 86],
+  [64, 0.0, 0.95, "A3", 86], [64, 1.0, 0.95, "G3", 84], [64, 2.0, 0.95, "E3", 82],
+  [65, 0.0, 0.95, "F3", 86], [65, 1.0, 0.95, "Bb3", 90], [65, 2.0, 0.95, "D4", 94],
+  [66, 0.0, 1.45, "C4", 94], [66, 1.5, 0.48, "A3", 90], [66, 2.0, 0.95, "F3", 88],
+  [67, 0.0, 0.95, "G3", 90], [67, 1.0, 0.95, "Bb3", 94], [67, 2.0, 0.95, "D4", 96],
+  [68, 0.0, 0.95, "C#4", 96], [68, 1.0, 0.95, "A3", 92], [68, 2.0, 0.95, "G3", 90],
+];
+for (const [bar, beatOff, dur, noteName, v] of CELLO_BLOOM_E2) {
+  cello.addNote(noteName, b(bar, beatOff), dur * 1.02, v);
+}
 
 for (let i = 0; i < 8; i++) {
   const bar = 61 + i;
+  const ch = STRING_BLOOM_CHORDS[i];
+  const c = CHORDS[ch];
+  const v = 64 + i * 4;
+
+  // Lush 4-part legato String Ensemble swells + Contrabass foundation + soft Tremolo halo
+  strings.addChord([c.low[1], ...c.mid.slice(0, 3)], b(bar, 0), 2.95, vel(v));
+  contrabass.addNote(c.bass, b(bar, 0), 2.8, vel(v + 2));
+  tremolo.addNote(midi(c.mid[2]) + 12, b(bar, 0), 2.9, vel(v - 14));
+  if (i >= 4) {
+    oboe.addNote(c.mid[1], b(bar, 0), 2.8, vel(v - 12));
+    bassoon.addNote(c.low[0], b(bar, 0), 2.8, vel(v - 10));
+  }
+
+  // Grand Piano flowing 8th-note arpeggios underneath the strings + gentle high chime
+  piano.setCC(64, b(bar, 0.05), 100);
+  piano.setCC(64, b(bar, 2.85), 0);
+  for (let k = 0; k < 6; k++) {
+    piano.addNote(c.arp[k % c.arp.length], b(bar, k * 0.5), 0.7, vel(v - 4, k === 0 ? 6 : -4));
+  }
+  piano.addNote(midi(c.mid[2]) + 12, b(bar, 0.0), 1.8, vel(v - 8));
+}
+
+// --- Stage 3 (Bars 69–76): Symphonic Surge into F Minor ---
+strings.rampCC(11, b(69, 0), b(77, 0), 94, 116, 0.5);
+tremolo.rampCC(11, b(69, 0), b(77, 0), 68, 112, 0.5);
+horns.rampCC(11, b(69, 0), b(77, 0), 74, 114, 0.5);
+trombone.rampCC(11, b(73, 0), b(77, 0), 78, 112, 0.5);
+cello.rampCC(11, b(69, 0), b(77, 0), 98, 114, 0.5);
+flute.rampCC(11, b(69, 0), b(77, 0), 86, 114, 0.5);
+violin.rampCC(11, b(69, 0), b(77, 0), 98, 116, 0.5);
+trumpet.rampCC(11, b(75, 0), b(77, 0), 86, 114, 0.5);
+
+for (let i = 0; i < 8; i++) {
+  const bar = 69 + i;
   const ch = PIANO_BUILD_CHORDS[i];
   const c = CHORDS[ch];
-  const v = 76 + i * 5;
+  const v = 82 + i * 4;
 
   // Piano driving 8th-note arpeggios + rising melodic octaves
   piano.setCC(64, b(bar, 0.05), 90);
@@ -893,20 +964,19 @@ for (let i = 0; i < 8; i++) {
   for (let k = 0; k < 6; k++) {
     piano.addNote(c.arp[k % c.arp.length], b(bar, k * 0.5), 0.5, vel(v, k === 0 ? 6 : -4));
   }
-  // Piano right-hand rising octave declarations
   const topNote = ["D5", "F5", "G5", "Bb5", "Ab5", "Db5", "F5", "G5"][i];
   piano.addChord([topNote, midi(topNote) + 12], b(bar, 0.0), 1.4, vel(v, 10));
   piano.addChord([topNote, midi(topNote) + 12], b(bar, 1.5), 1.3, vel(v, 6));
 
-  // Creeping orchestral storm layers
+  // String Ensemble shifts from legato into driving 8th-note storm ostinatos
   const ost = [c.mid[0], c.mid[1], c.mid[2], c.mid[1], c.mid[2], c.mid[0]];
   for (let k = 0; k < 6; k++) {
-    strings.addNote(ost[k], b(bar, k * 0.5), 0.42, vel(v - 6, k === 0 ? 10 : -4));
+    strings.addNote(ost[k], b(bar, k * 0.5), 0.42, vel(v - 4, k === 0 ? 10 : -4));
     if (i >= 4) {
-      violin.addNote(midi(ost[k]) + 12, b(bar, k * 0.5), 0.42, vel(v - 2, k === 0 ? 10 : -2));
+      violin.addNote(midi(ost[k]) + 12, b(bar, k * 0.5), 0.42, vel(v, k === 0 ? 10 : -2));
     }
   }
-  tremolo.addChord(c.mid.map((n) => midi(n) + 12), b(bar, 0), 2.9, vel(v - 10));
+  tremolo.addChord(c.mid.map((n) => midi(n) + 12), b(bar, 0), 2.9, vel(v - 8));
   addWaltzPizz(bar, ch, v - 4);
   addHarpWaltz(bar, ch, v - 4, "storm");
 
@@ -925,22 +995,19 @@ for (let i = 0; i < 8; i++) {
   const timpPitch = c.bass.replace("1", "2");
   addTimpaniWaltz(bar, timpPitch, v, i >= 6);
   if (i === 7) {
-    // Huge snare roll + trumpet launch into F minor Climax!
     for (let k = 0; k < 6; k++) {
       perc.addNote(SD, b(bar, k * 0.5), 0.25, vel(88 + k * 6));
     }
-    trumpet.addNote("E4", b(68, 0.0), 1.4, 108);
-    trumpet.addNote("G4", b(68, 1.5), 1.4, 116);
-    flute.addNote("E5", b(68, 0.0), 1.4, 108);
-    flute.addNote("G5", b(68, 1.5), 1.4, 116);
+    trumpet.addNote("E4", b(76, 0.0), 1.4, 108);
+    trumpet.addNote("G4", b(76, 1.5), 1.4, 116);
+    flute.addNote("E5", b(76, 0.0), 1.4, 108);
+    flute.addNote("G5", b(76, 1.5), 1.4, 116);
   }
 }
-// Ensure piano pedal is off after bar 68
-piano.setCC(64, b(69, 0.0), 0);
+piano.setCC(64, b(77, 0.0), 0);
 
 // ===========================================================================
-// SECTION F: Storm Climax — The Tempest in F Minor (Bars 69–84, Beats 204–252, ff -> fff)
-// Earned after the quiet piano interlude! Arranged melody peaking at Bb5!
+// SECTION F: Storm Climax — The Tempest in F Minor (Bars 77–92, Beats 228–276, ff -> fff)
 // ===========================================================================
 const CLIMAX_CHORDS = [
   "Fm", "Db", "Eb", "Cm",
@@ -949,53 +1016,52 @@ const CLIMAX_CHORDS = [
   "Db", "Bbm7", "Edim7", "A7b9",
 ];
 
-perc.addNote(CRASH, b(69, 0), 2.8, 122);
-perc.addNote(CRASH, b(77, 0), 2.8, 124);
-perc.addNote(CRASH, b(83, 0), 2.8, 120);
+perc.addNote(CRASH, b(77, 0), 2.8, 122);
+perc.addNote(CRASH, b(85, 0), 2.8, 124);
+perc.addNote(CRASH, b(91, 0), 2.8, 120);
 
-flute.rampCC(11, b(69, 0), b(85, 0), 116, 125, 1.0);
-violin.rampCC(11, b(69, 0), b(85, 0), 118, 127, 1.0);
-trumpet.rampCC(11, b(69, 0), b(85, 0), 116, 125, 1.0);
-strings.rampCC(11, b(69, 0), b(85, 0), 116, 124, 1.0);
-horns.rampCC(11, b(69, 0), b(85, 0), 116, 126, 1.0);
-trombone.rampCC(11, b(69, 0), b(85, 0), 114, 124, 1.0);
-tremolo.rampCC(11, b(69, 0), b(85, 0), 112, 122, 1.0);
-choir.rampCC(11, b(69, 0), b(77, 0), 86, 114, 0.5);
-choir.rampCC(11, b(77, 0), b(85, 0), 114, 124, 0.5);
-cello.rampCC(11, b(69, 0), b(85, 0), 114, 124, 1.0);
-oboe.rampCC(11, b(69, 0), b(85, 0), 104, 116, 1.0);
+flute.rampCC(11, b(77, 0), b(93, 0), 116, 125, 1.0);
+violin.rampCC(11, b(77, 0), b(93, 0), 118, 127, 1.0);
+trumpet.rampCC(11, b(77, 0), b(93, 0), 116, 125, 1.0);
+strings.rampCC(11, b(77, 0), b(93, 0), 116, 124, 1.0);
+horns.rampCC(11, b(77, 0), b(93, 0), 116, 126, 1.0);
+trombone.rampCC(11, b(77, 0), b(93, 0), 114, 124, 1.0);
+tremolo.rampCC(11, b(77, 0), b(93, 0), 112, 122, 1.0);
+choir.rampCC(11, b(77, 0), b(85, 0), 86, 114, 0.5);
+choir.rampCC(11, b(85, 0), b(93, 0), 114, 124, 0.5);
+cello.rampCC(11, b(77, 0), b(93, 0), 114, 124, 1.0);
+oboe.rampCC(11, b(77, 0), b(93, 0), 104, 116, 1.0);
 
-// Arranged F-minor climax melody: Violin + Trumpet + Oboe in heroic F4–Bb5, Flute & Strings 8va (capped <= Bb6? Let's keep Strings & Flute in F4–Bb5/F5–Ab6 safely!)
-emitMelody(violin, 69, THEME_CLIMAX_FM, { transpose: 0, baseVel: 114, legato: 1.02 });
-emitMelody(trumpet, 69, THEME_CLIMAX_FM, { transpose: 0, baseVel: 112, legato: 0.96 });
-emitMelody(oboe, 69, THEME_CLIMAX_FM, { transpose: 0, baseVel: 102, legato: 1.0 });
-emitMelody(strings, 69, THEME_CLIMAX_FM, { transpose: 12, baseVel: 106, legato: 1.02 });
-emitMelody(flute, 69, THEME_CLIMAX_FM, { transpose: 12, baseVel: 106, legato: 1.0 });
+emitMelody(violin, 77, THEME_CLIMAX_FM, { transpose: 0, baseVel: 114, legato: 1.02 });
+emitMelody(trumpet, 77, THEME_CLIMAX_FM, { transpose: 0, baseVel: 112, legato: 0.96 });
+emitMelody(oboe, 77, THEME_CLIMAX_FM, { transpose: 0, baseVel: 102, legato: 1.0 });
+emitMelody(strings, 77, THEME_CLIMAX_FM, { transpose: 12, baseVel: 106, legato: 1.02 });
+emitMelody(flute, 77, THEME_CLIMAX_FM, { transpose: 12, baseVel: 106, legato: 1.0 });
 
-// Bars 83–84: Dramatic cliffhanger return pivot (Edim7 -> A7b9 -> Dm!)
-violin.addNote("Bb5", b(83, 0), 1.4, 118);
-violin.addNote("Db6", b(83, 1.5), 1.4, 122);
-violin.addNote("E6", b(84, 0), 2.8, 126);
+// Bars 91–92: Dramatic cliffhanger return pivot (Edim7 -> A7b9 -> Dm!)
+violin.addNote("Bb5", b(91, 0), 1.4, 118);
+violin.addNote("Db6", b(91, 1.5), 1.4, 122);
+violin.addNote("E6", b(92, 0), 2.8, 126);
 
-flute.addNote("Bb5", b(83, 0), 1.4, 114);
-flute.addNote("Db6", b(83, 1.5), 1.4, 118);
-flute.addNote("E6", b(84, 0), 2.8, 122);
+flute.addNote("Bb5", b(91, 0), 1.4, 114);
+flute.addNote("Db6", b(91, 1.5), 1.4, 118);
+flute.addNote("E6", b(92, 0), 2.8, 122);
 
-strings.addNote("Bb5", b(83, 0), 1.4, 112);
-strings.addNote("Db6", b(83, 1.5), 1.4, 116);
-strings.addNote("E6", b(84, 0), 2.8, 120);
+strings.addNote("Bb5", b(91, 0), 1.4, 112);
+strings.addNote("Db6", b(91, 1.5), 1.4, 116);
+strings.addNote("E6", b(92, 0), 2.8, 120);
 
-trumpet.addNote("Bb4", b(83, 0), 1.4, 114);
-trumpet.addNote("Db5", b(83, 1.5), 1.4, 118);
-trumpet.addNote("E5", b(84, 0), 2.8, 124);
+trumpet.addNote("Bb4", b(91, 0), 1.4, 114);
+trumpet.addNote("Db5", b(91, 1.5), 1.4, 118);
+trumpet.addNote("E5", b(92, 0), 2.8, 124);
 
-for (const bar of [69, 73, 77, 81, 83, 84]) {
-  const c = CHORDS[CLIMAX_CHORDS[bar - 69]];
+for (const bar of [77, 81, 85, 89, 91, 92]) {
+  const c = CHORDS[CLIMAX_CHORDS[bar - 77]];
   celesta.addChord(c.mid.map((n) => midi(n) + 12), b(bar, 0), 1.5, 96);
 }
 
 for (let i = 0; i < 16; i++) {
-  const bar = 69 + i;
+  const bar = 77 + i;
   const ch = CLIMAX_CHORDS[i];
   const c = CHORDS[ch];
   const v = 110 + (i >= 8 ? 6 : 0);
@@ -1035,51 +1101,49 @@ for (let i = 0; i < 16; i++) {
 }
 
 // ===========================================================================
-// SECTION G: Compact Resolution & Continuous Windmill Loop (Bars 85–96, Beats 252–288)
-// Bars 85–88: Cathartic D minor release peeling quickly to Piano & Oboe
-// Bars 89–96: Two seamless Dm–Em–F–Em windmill cycles settling into Bar 1's exact texture
+// SECTION G: Compact Resolution & Continuous Windmill Loop (Bars 93–104, Beats 276–312)
+// Bars 93–96: Cathartic D minor release peeling quickly to Piano & Oboe
+// Bars 97–104: Two seamless Dm–Em–F–Em windmill cycles settling into Bar 1's exact texture
 // ===========================================================================
 const RESOLVE_CHORDS = ["Dm", "Bb", "Gm7", "A7sus4"];
-perc.addNote(CRASH, b(85, 0), 2.8, 120);
+perc.addNote(CRASH, b(93, 0), 2.8, 120);
 
-violin.rampCC(11, b(85, 0), b(89, 0), 118, 60, 0.5);
-flute.rampCC(11, b(85, 0), b(89, 0), 114, 62, 0.5);
-trumpet.rampCC(11, b(85, 0), b(87, 0), 114, 72, 0.5);
-horns.rampCC(11, b(85, 0), b(89, 0), 114, 60, 0.5);
-trombone.rampCC(11, b(85, 0), b(87, 0), 112, 60, 0.5);
-choir.rampCC(11, b(85, 0), b(89, 0), 114, 45, 0.5);
-strings.rampCC(11, b(85, 0), b(93, 0), 112, 52, 1.0);
-tremolo.rampCC(11, b(85, 0), b(93, 0), 104, 26, 1.0);
-cello.rampCC(11, b(85, 0), b(93, 0), 108, 64, 1.0);
-oboe.rampCC(11, b(87, 0), b(91, 0), 82, 60, 0.5);
+violin.rampCC(11, b(93, 0), b(97, 0), 118, 60, 0.5);
+flute.rampCC(11, b(93, 0), b(97, 0), 114, 62, 0.5);
+trumpet.rampCC(11, b(93, 0), b(95, 0), 114, 72, 0.5);
+horns.rampCC(11, b(93, 0), b(97, 0), 114, 60, 0.5);
+trombone.rampCC(11, b(93, 0), b(95, 0), 112, 60, 0.5);
+choir.rampCC(11, b(93, 0), b(97, 0), 114, 45, 0.5);
+strings.rampCC(11, b(93, 0), b(101, 0), 112, 52, 1.0);
+tremolo.rampCC(11, b(93, 0), b(101, 0), 104, 26, 1.0);
+cello.rampCC(11, b(93, 0), b(101, 0), 108, 64, 1.0);
+oboe.rampCC(11, b(95, 0), b(99, 0), 82, 60, 0.5);
 
-// Cathartic closing phrase (Bars 85–89)
-violin.addNote("D6", b(85, 0), 2.8, 114);
-violin.addNote("F5", b(86, 0), 1.9, 98);
-violin.addNote("D5", b(86, 2.0), 0.9, 90);
-flute.addNote("D6", b(85, 0), 2.8, 110);
-flute.addNote("F5", b(86, 0), 2.8, 92);
-trumpet.addNote("D5", b(85, 0), 2.6, 112);
+violin.addNote("D6", b(93, 0), 2.8, 114);
+violin.addNote("F5", b(94, 0), 1.9, 98);
+violin.addNote("D5", b(94, 2.0), 0.9, 90);
+flute.addNote("D6", b(93, 0), 2.8, 110);
+flute.addNote("F5", b(94, 0), 2.8, 92);
+trumpet.addNote("D5", b(93, 0), 2.6, 112);
 
-// Oboe + Piano gently close the phrase onto bar 89 (Dm) as the windmill resumes
-oboe.addNote("G4", b(87, 0), 0.95, 80);
-oboe.addNote("F4", b(87, 1.0), 0.95, 76);
-oboe.addNote("G4", b(87, 2.0), 0.95, 74);
-oboe.addNote("A4", b(88, 0), 1.9, 76);
-oboe.addNote("E4", b(88, 2.0), 0.9, 70);
-oboe.addNote("D4", b(89, 0), 2.6, 66);
+oboe.addNote("G4", b(95, 0), 0.95, 80);
+oboe.addNote("F4", b(95, 1.0), 0.95, 76);
+oboe.addNote("G4", b(95, 2.0), 0.95, 74);
+oboe.addNote("A4", b(96, 0), 1.9, 76);
+oboe.addNote("E4", b(96, 2.0), 0.9, 70);
+oboe.addNote("D4", b(97, 0), 2.6, 66);
 
-piano.setCC(64, b(87, 0.05), 100);
-piano.setCC(64, b(88, 2.85), 0);
-piano.setCC(64, b(89, 0.05), 100);
-piano.setCC(64, b(90, 2.85), 0);
-piano.addChord(["G2", "D3", "Bb3", "F4", "G4"], b(87, 0), 2.8, 72, 0.05);
-piano.addChord(["A2", "E3", "G3", "D4", "A4"], b(88, 0), 1.8, 70, 0.05);
-piano.addChord(["A2", "E3", "G3", "C#4", "E4"], b(88, 2.0), 0.9, 64, 0.04);
-piano.addChord(["D2", "A2", "D3", "F4", "A4"], b(89, 0), 2.8, 62, 0.06);
+piano.setCC(64, b(95, 0.05), 100);
+piano.setCC(64, b(96, 2.85), 0);
+piano.setCC(64, b(97, 0.05), 100);
+piano.setCC(64, b(98, 2.85), 0);
+piano.addChord(["G2", "D3", "Bb3", "F4", "G4"], b(95, 0), 2.8, 72, 0.05);
+piano.addChord(["A2", "E3", "G3", "D4", "A4"], b(96, 0), 1.8, 70, 0.05);
+piano.addChord(["A2", "E3", "G3", "C#4", "E4"], b(96, 2.0), 0.9, 64, 0.04);
+piano.addChord(["D2", "A2", "D3", "F4", "A4"], b(97, 0), 2.8, 62, 0.06);
 
 for (let i = 0; i < 4; i++) {
-  const bar = 85 + i;
+  const bar = 93 + i;
   const ch = RESOLVE_CHORDS[i];
   const c = CHORDS[ch];
   const v = 108 - i * 10;
@@ -1100,15 +1164,14 @@ for (let i = 0; i < 4; i++) {
   }
 }
 
-// Bars 89–96: Two continuous Dm–Em–F–Em windmill cycles wrapping seamlessly into Bar 1 (Dm)
+// Bars 97–104: Two continuous Dm–Em–F–Em windmill cycles wrapping seamlessly into Bar 1 (Dm)
 const CODA_CHORDS = ["Dm", "Em", "F", "Em", "Dm", "Em", "F", "Em"];
-tremolo.addChord(["A5", "D6"], b(89, 0), 23.8, 52);
+tremolo.addChord(["A5", "D6"], b(97, 0), 23.8, 52);
 
 for (let i = 0; i < 8; i++) {
-  const bar = 89 + i;
+  const bar = 97 + i;
   const ch = CODA_CHORDS[i];
   const c = CHORDS[ch];
-  // Settle smoothly from 70 down to 56 so Bar 96 (Em) flows straight into Bar 1 (Dm, vel 56)
   const baseV = Math.round(70 - i * 2);
 
   celesta.addNote(midi(c.mid[0]) + 12, b(bar, 0), 0.9, vel(baseV, 6));
@@ -1117,7 +1180,6 @@ for (let i = 0; i < 8; i++) {
   addHarpWaltz(bar, ch, Math.round(64 - i * 1.7), "swirl");
   addWaltzPizz(bar, ch, Math.round(66 - i * 1.7));
 
-  // Low strings & sustained bed fade out across bars 89–92, leaving pure Intro texture on 93–96
   if (i < 4) {
     strings.addChord(c.mid.slice(0, 3), b(bar, 0), 2.8, vel(64 - i * 6));
     contrabass.addNote(c.bass, b(bar, 0), 2.6, vel(66 - i * 5));
@@ -1125,10 +1187,7 @@ for (let i = 0; i < 8; i++) {
   }
 }
 
-// Match loop-out CC values at Beat 288 to Beat 0 so looping wraps cleanly
-const TOTAL_BARS = 96;
-const TOTAL_BEATS = TOTAL_BARS * BEATS_PER_BAR; // 288
-
+// Match loop-out CC values at Beat 312 to Beat 0 so looping wraps cleanly
 for (const [t, v] of START_CC11.entries()) {
   t.setCC(11, TOTAL_BEATS, v);
 }
@@ -1142,14 +1201,14 @@ const project = {
   comment: [
     "Dramatic orchestral arrangement of Koji Kondo's *Song of Storms* (Ocarina of Time), 3/4 waltz at 168 BPM.",
     "",
-    "### Form (96 bars)",
+    "### Form (104 bars)",
     "- **Intro (1–8):** Eerie D Dorian windmill vamp (`Dm–Em–F–Em`) on celesta, harp, pizzicato, and distant tremolo wind.",
     "- **Theme I (9–24):** Faithful statement on oboe with cello counter-melody; flute, violin, horns, and timpani lift the repeat.",
     "- **Pre-Chorus / Development (25–36):** New melodic sequence spun from the motif (`Dm–Gm–C–F–Bb–Gm7–Edim7–A7`) with hemiola horn punches.",
     "- **Theme II (37–52):** Arranged D minor melody with ornamental turns and a soaring `G5` peak, then an abrupt hushed drop at bar 52.",
-    "- **Eye of the Storm (53–68):** Calm Acoustic Grand Piano solo waltz with sparse cello/flute echoes, rebuilding through `C7b9` into F minor.",
-    "- **Storm Climax (69–84):** Arranged F minor tutti with choir, full brass, and percussion peaking at `Bb5`, returning via `Edim7 -> A7b9`.",
-    "- **Resolution & Loop Turnaround (85–96):** Compact D minor release settling into two continuous `Dm–Em–F–Em` windmill cycles that wrap straight back into bar 1.",
+    "- **Eye of the Storm (53–76):** 24-bar chamber-to-symphonic arc — Grand Piano & Cello duet (53–60), lush String Ensemble bloom (61–68), and symphonic surge pivoting through `C7b9` into F minor (69–76).",
+    "- **Storm Climax (77–92):** Arranged F minor tutti with choir, full brass, and percussion peaking at `Bb5`, returning via `Edim7 -> A7b9`.",
+    "- **Resolution & Loop Turnaround (93–104):** Compact D minor release settling into two continuous `Dm–Em–F–Em` windmill cycles that wrap straight back into bar 1.",
   ].join("\n"),
   tempo: 168,
   timeSignature: { numerator: 3, denominator: 4 },
@@ -1163,9 +1222,11 @@ const project = {
     { beat: b(9), label: "Theme I (Gathering Clouds)" },
     { beat: b(25), label: "Pre-Chorus (Development)" },
     { beat: b(37), label: "Theme II (First Surge)" },
-    { beat: b(53), label: "Eye of the Storm (Piano)" },
-    { beat: b(69), label: "Climax (F Minor Tempest)" },
-    { beat: b(85), label: "Resolution & Coda" },
+    { beat: b(53), label: "Eye of the Storm (Piano & Cello)" },
+    { beat: b(61), label: "Eye of the Storm (Strings Bloom)" },
+    { beat: b(69), label: "Eye of the Storm (Surge)" },
+    { beat: b(77), label: "Climax (F Minor Tempest)" },
+    { beat: b(93), label: "Resolution & Loop" },
   ],
   midiTracks: [
     flute, oboe, bassoon,
