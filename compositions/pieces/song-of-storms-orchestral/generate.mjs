@@ -28,7 +28,6 @@ function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, Math.round(v)));
 }
 
-// Deterministic slight velocity humanization so phrases breathe without randomness drift
 function vel(base, offset = 0) {
   return clamp(base + offset, 1, 127);
 }
@@ -81,7 +80,6 @@ function makeTrack(spec) {
       const points = [...ptsMap.entries()]
         .sort((x, y) => x[0] - y[0])
         .map(([beat, value]) => ({ beat, value }));
-      // Deduplicate consecutive identical values (keep first and last)
       const compact = [];
       for (let i = 0; i < points.length; i++) {
         if (i === 0 || i === points.length - 1 || points[i].value !== points[i - 1].value) {
@@ -111,7 +109,7 @@ function makeTrack(spec) {
 }
 
 // ---------------------------------------------------------------------------
-// Create orchestral tracks
+// Orchestral tracks (18 tracks, including Acoustic Grand Piano)
 // ---------------------------------------------------------------------------
 const flute = makeTrack({
   name: "Flute",
@@ -121,9 +119,7 @@ const flute = makeTrack({
   reverbSend: 0.24,
   eq: {
     bypass: false,
-    bands: [
-      { type: "high-pass", frequency: 240, gain: 1, q: 0.7, bypass: false },
-    ],
+    bands: [{ type: "high-pass", frequency: 240, gain: 1, q: 0.7, bypass: false }],
   },
 });
 
@@ -135,9 +131,7 @@ const oboe = makeTrack({
   reverbSend: 0.22,
   eq: {
     bypass: false,
-    bands: [
-      { type: "high-pass", frequency: 200, gain: 1, q: 0.7, bypass: false },
-    ],
+    bands: [{ type: "high-pass", frequency: 200, gain: 1, q: 0.7, bypass: false }],
   },
 });
 
@@ -172,9 +166,7 @@ const horns = makeTrack({
   reverbSend: 0.24,
   eq: {
     bypass: false,
-    bands: [
-      { type: "high-pass", frequency: 110, gain: 1, q: 0.7, bypass: false },
-    ],
+    bands: [{ type: "high-pass", frequency: 110, gain: 1, q: 0.7, bypass: false }],
   },
 });
 
@@ -186,9 +178,7 @@ const trombone = makeTrack({
   reverbSend: 0.20,
   eq: {
     bypass: false,
-    bands: [
-      { type: "high-pass", frequency: 80, gain: 1, q: 0.7, bypass: false },
-    ],
+    bands: [{ type: "high-pass", frequency: 80, gain: 1, q: 0.7, bypass: false }],
   },
 });
 
@@ -207,6 +197,14 @@ const choir = makeTrack({
   },
 });
 
+const piano = makeTrack({
+  name: "Grand Piano",
+  program: 0,
+  gain: 0.86,
+  pan: -0.06,
+  reverbSend: 0.22,
+});
+
 const celesta = makeTrack({
   name: "Celesta",
   program: 8,
@@ -215,9 +213,7 @@ const celesta = makeTrack({
   reverbSend: 0.24,
   eq: {
     bypass: false,
-    bands: [
-      { type: "high-pass", frequency: 220, gain: 1, q: 0.7, bypass: false },
-    ],
+    bands: [{ type: "high-pass", frequency: 220, gain: 1, q: 0.7, bypass: false }],
   },
 });
 
@@ -237,9 +233,7 @@ const violin = makeTrack({
   reverbSend: 0.22,
   eq: {
     bypass: false,
-    bands: [
-      { type: "high-pass", frequency: 200, gain: 1, q: 0.7, bypass: false },
-    ],
+    bands: [{ type: "high-pass", frequency: 200, gain: 1, q: 0.7, bypass: false }],
   },
 });
 
@@ -266,9 +260,7 @@ const tremolo = makeTrack({
   reverbSend: 0.26,
   eq: {
     bypass: false,
-    bands: [
-      { type: "high-pass", frequency: 240, gain: 1, q: 0.7, bypass: false },
-    ],
+    bands: [{ type: "high-pass", frequency: 240, gain: 1, q: 0.7, bypass: false }],
   },
 });
 
@@ -296,9 +288,7 @@ const contrabass = makeTrack({
   reverbSend: 0.08,
   eq: {
     bypass: false,
-    bands: [
-      { type: "low-pass", frequency: 900, gain: 1, q: 0.7, bypass: false },
-    ],
+    bands: [{ type: "low-pass", frequency: 900, gain: 1, q: 0.7, bypass: false }],
   },
 });
 
@@ -319,7 +309,6 @@ const perc = makeTrack({
   reverbSend: 0.18,
 });
 
-// Safe percussion notes for Orchestra Kit
 const BD = 36;
 const SD = 38;
 const CRASH = 57;
@@ -327,11 +316,12 @@ const TAMB = 54;
 const TRI = 81;
 
 // ---------------------------------------------------------------------------
-// Melody definitions (Koji Kondo's Song of Storms, 16 bars, in D minor)
-// Each entry: [barOffset (0..15), beatInBar, duration, pitchName, velOffset]
+// Melodic variants (not literal copy-paste!)
+// Entry: [barOffset, beatInBar, duration, pitchName, velOffset]
 // ---------------------------------------------------------------------------
-const THEME_DM = [
-  // Phrase 1 (bars 0..7)
+
+// 1. Faithful D minor theme (for Theme I, establishing the tune cleanly)
+const THEME_FAITHFUL = [
   [0, 0.0, 0.45, "D4", -4], [0, 0.5, 0.45, "F4", 0], [0, 1.0, 1.9, "D5", 8],
   [1, 0.0, 0.45, "D4", -4], [1, 0.5, 0.45, "F4", 0], [1, 1.0, 1.9, "D5", 10],
   [2, 0.0, 1.4, "E5", 10], [2, 1.5, 0.45, "F5", 6], [2, 2.0, 0.45, "E5", 4], [2, 2.5, 0.45, "F5", 6],
@@ -340,7 +330,7 @@ const THEME_DM = [
   [5, 0.0, 2.85, "A4", 6],
   [6, 0.0, 0.9, "A4", 0], [6, 1.0, 0.9, "D4", -4], [6, 2.0, 0.45, "F4", 0], [6, 2.5, 0.45, "G4", 2],
   [7, 0.0, 2.85, "E4", 2],
-  // Phrase 2 (bars 8..15)
+  // Second half
   [8, 0.0, 0.45, "D4", -2], [8, 0.5, 0.45, "F4", 2], [8, 1.0, 1.9, "D5", 10],
   [9, 0.0, 0.45, "D4", -2], [9, 0.5, 0.45, "F4", 2], [9, 1.0, 1.9, "D5", 12],
   [10, 0.0, 1.4, "E5", 12], [10, 1.5, 0.45, "F5", 8], [10, 2.0, 0.45, "E5", 6], [10, 2.5, 0.45, "F5", 8],
@@ -351,7 +341,49 @@ const THEME_DM = [
   [15, 0.0, 2.7, "D4", 2],
 ];
 
-// Helper to emit theme with transposition (semitones) and velocity scaling
+// 2. Arranged Theme II (ornamental turns, melodic lift to G5 on bar 10, soaring fills)
+const THEME_ARRANGED_D = [
+  // Phrase 1: ornamented held notes & passing lifts
+  [0, 0.0, 0.45, "D4", 0], [0, 0.5, 0.45, "F4", 4], [0, 1.0, 1.4, "D5", 10], [0, 2.5, 0.45, "C5", 4],
+  [1, 0.0, 0.45, "D4", 0], [1, 0.5, 0.45, "F4", 4], [1, 1.0, 1.4, "D5", 12], [1, 2.5, 0.45, "F5", 8],
+  [2, 0.0, 1.4, "E5", 12], [2, 1.5, 0.45, "F5", 8], [2, 2.0, 0.45, "G5", 12], [2, 2.5, 0.45, "F5", 8],
+  [3, 0.0, 0.45, "E5", 8], [3, 0.5, 0.45, "C5", 4], [3, 1.0, 1.4, "A4", 2], [3, 2.5, 0.45, "C5", 4],
+  [4, 0.0, 0.9, "A4", 4], [4, 1.0, 0.45, "D4", 0], [4, 1.5, 0.45, "E4", 2], [4, 2.0, 0.45, "F4", 4], [4, 2.5, 0.45, "G4", 6],
+  [5, 0.0, 1.9, "A4", 10], [5, 2.0, 0.45, "C5", 8], [5, 2.5, 0.45, "Bb4", 6],
+  [6, 0.0, 0.9, "A4", 6], [6, 1.0, 0.9, "D4", 2], [6, 2.0, 0.45, "F4", 4], [6, 2.5, 0.45, "G4", 6],
+  [7, 0.0, 1.9, "E4", 6], [7, 2.0, 0.45, "A4", 8], [7, 2.5, 0.45, "C#5", 10],
+  // Phrase 2: soaring climax contour (reaching A5 -> G5 -> F5 -> E5!)
+  [8, 0.0, 0.45, "D5", 6], [8, 0.5, 0.45, "F5", 10], [8, 1.0, 1.9, "D5", 12],
+  [9, 0.0, 0.45, "D4", 4], [9, 0.5, 0.45, "F4", 6], [9, 1.0, 1.4, "D5", 12], [9, 2.5, 0.45, "F5", 10],
+  [10, 0.0, 0.95, "G5", 14], [10, 1.0, 0.95, "F5", 12], [10, 2.0, 0.45, "E5", 10], [10, 2.5, 0.45, "F5", 12],
+  [11, 0.0, 0.45, "E5", 10], [11, 0.5, 0.45, "C5", 6], [11, 1.0, 1.9, "A4", 4],
+  [12, 0.0, 0.9, "A4", 6], [12, 1.0, 0.9, "D4", 2], [12, 2.0, 0.45, "F4", 6], [12, 2.5, 0.45, "G4", 8],
+  [13, 0.0, 1.9, "A4", 12], [13, 2.0, 0.9, "G4", 8],
+  [14, 0.0, 0.9, "F4", 6], [14, 1.0, 1.9, "D4", 8],
+  // Bar 15 (bar 52): floor drops out cleanly on beat 1!
+  [15, 0.0, 1.2, "D4", -4],
+];
+
+// 3. Arranged Climax Theme in F minor (bars 0..13 in F minor, pushing peak to Bb5!)
+// Written directly in F minor pitches (around F4–Bb5, so +12 for Flute/Strings sits F5–Bb6? Wait: keep Strings/Flute comfortable <= G6!)
+const THEME_CLIMAX_FM = [
+  [0, 0.0, 0.45, "F4", 6], [0, 0.5, 0.45, "Ab4", 8], [0, 1.0, 1.4, "F5", 14], [0, 2.5, 0.45, "Eb5", 8],
+  [1, 0.0, 0.45, "F4", 6], [1, 0.5, 0.45, "Ab4", 8], [1, 1.0, 1.4, "F5", 16], [1, 2.5, 0.45, "Ab5", 12],
+  [2, 0.0, 1.4, "G5", 14], [2, 1.5, 0.45, "Ab5", 12], [2, 2.0, 0.45, "G5", 10], [2, 2.5, 0.45, "Ab5", 12],
+  [3, 0.0, 0.45, "G5", 10], [3, 0.5, 0.45, "Eb5", 8], [3, 1.0, 1.9, "C5", 6],
+  [4, 0.0, 0.9, "C5", 8], [4, 1.0, 0.9, "F4", 4], [4, 2.0, 0.45, "Ab4", 8], [4, 2.5, 0.45, "Bb4", 10],
+  [5, 0.0, 1.9, "C5", 14], [5, 2.0, 0.45, "Eb5", 12], [5, 2.5, 0.45, "Db5", 10],
+  [6, 0.0, 0.9, "C5", 10], [6, 1.0, 0.9, "F4", 6], [6, 2.0, 0.45, "Ab4", 8], [6, 2.5, 0.45, "Bb4", 10],
+  [7, 0.0, 1.9, "G4", 10], [7, 2.0, 0.45, "C5", 12], [7, 2.5, 0.45, "E5", 14],
+  // Second half: heroic apex pushing to Bb5 -> Ab5 -> G5!
+  [8, 0.0, 0.45, "F4", 10], [8, 0.5, 0.45, "Ab4", 12], [8, 1.0, 1.9, "F5", 16],
+  [9, 0.0, 0.45, "F4", 10], [9, 0.5, 0.45, "Ab4", 12], [9, 1.0, 1.4, "F5", 16], [9, 2.5, 0.45, "Ab5", 14],
+  [10, 0.0, 0.95, "Bb5", 18], [10, 1.0, 0.95, "Ab5", 16], [10, 2.0, 0.45, "G5", 14], [10, 2.5, 0.45, "Ab5", 16],
+  [11, 0.0, 0.45, "G5", 14], [11, 0.5, 0.45, "Eb5", 10], [11, 1.0, 1.9, "C5", 10],
+  [12, 0.0, 0.9, "C5", 12], [12, 1.0, 0.9, "F4", 8], [12, 2.0, 0.45, "Ab4", 12], [12, 2.5, 0.45, "Bb4", 14],
+  [13, 0.0, 2.85, "C5", 16],
+];
+
 function emitMelody(track, startBar, melody, { transpose = 0, baseVel = 92, legato = 1.0, startBarIdx = 0, endBarIdx = 16 } = {}) {
   for (const [barOff, beatOff, dur, noteName, vOff] of melody) {
     if (barOff < startBarIdx || barOff >= endBarIdx) continue;
@@ -361,38 +393,46 @@ function emitMelody(track, startBar, melody, { transpose = 0, baseVel = 92, lega
 }
 
 // ---------------------------------------------------------------------------
-// Chord table helpers
+// Chord table
 // ---------------------------------------------------------------------------
 const CHORDS = {
-  Dm:    { bass: "D2",  low: ["D3", "A3"],          mid: ["D4", "F4", "A4"],          arp: ["D3", "A3", "D4", "F4", "A4", "D5"] },
-  Em:    { bass: "E2",  low: ["E3", "B3"],          mid: ["E4", "G4", "B4"],          arp: ["E3", "B3", "E4", "G4", "B4", "E5"] },
-  F:     { bass: "F2",  low: ["F3", "C4"],          mid: ["C4", "F4", "A4"],          arp: ["F3", "C4", "F4", "A4", "C5", "F5"] },
-  "F/A": { bass: "A2",  low: ["A2", "F3"],          mid: ["C4", "F4", "A4"],          arp: ["A2", "F3", "C4", "F4", "A4", "C5"] },
-  Bb:    { bass: "Bb1", low: ["Bb2", "F3"],         mid: ["D4", "F4", "Bb4"],         arp: ["Bb2", "F3", "Bb3", "D4", "F4", "Bb4"] },
-  Bbmaj7:{ bass: "Bb1", low: ["Bb2", "F3"],         mid: ["D4", "F4", "A4"],          arp: ["Bb2", "F3", "A3", "D4", "F4", "A4"] },
-  C:     { bass: "C2",  low: ["C3", "G3"],          mid: ["C4", "E4", "G4"],          arp: ["C3", "G3", "C4", "E4", "G4", "C5"] },
-  C7:    { bass: "C2",  low: ["C3", "Bb3"],         mid: ["C4", "E4", "G4", "Bb4"],   arp: ["C3", "G3", "Bb3", "C4", "E4", "G4"] },
-  "C7b9":{ bass: "C2",  low: ["C3", "Bb3"],         mid: ["Db4", "E4", "G4", "Bb4"],  arp: ["C3", "G3", "Bb3", "Db4", "E4", "G4"] },
-  Am:    { bass: "A1",  low: ["A2", "E3"],          mid: ["C4", "E4", "A4"],          arp: ["A2", "E3", "A3", "C4", "E4", "A4"] },
-  Am7:   { bass: "A1",  low: ["A2", "G3"],          mid: ["C4", "E4", "G4", "A4"],    arp: ["A2", "E3", "G3", "C4", "E4", "A4"] },
-  Gm7:   { bass: "G1",  low: ["G2", "F3"],          mid: ["D4", "F4", "G4", "Bb4"],   arp: ["G2", "D3", "F3", "G3", "Bb3", "D4"] },
-  "Gm/D":{ bass: "D2",  low: ["D3", "G3"],          mid: ["D4", "G4", "Bb4"],         arp: ["D3", "G3", "Bb3", "D4", "G4", "Bb4"] },
-  Edim7: { bass: "E2",  low: ["E3", "Bb3"],         mid: ["Db4", "E4", "G4", "Bb4"],  arp: ["E3", "G3", "Bb3", "Db4", "E4", "G4"] },
-  "Edim7/D":{ bass:"D2",low: ["D3", "Bb3"],         mid: ["Db4", "E4", "G4", "Bb4"],  arp: ["D3", "G3", "Bb3", "Db4", "E4", "G4"] },
-  A7:    { bass: "A1",  low: ["A2", "G3"],          mid: ["C#4", "E4", "G4", "A4"],   arp: ["A2", "E3", "G3", "A3", "C#4", "E4"] },
-  "A7/C#":{ bass:"C#2", low: ["C#3", "G3"],         mid: ["C#4", "E4", "G4", "A4"],   arp: ["C#3", "G3", "A3", "C#4", "E4", "G4"] },
-  A7b9:  { bass: "A1",  low: ["A2", "G3"],          mid: ["C#4", "E4", "G4", "Bb4"],  arp: ["A2", "E3", "G3", "Bb3", "C#4", "E4"] },
-  A7sus4:{ bass: "A1",  low: ["A2", "G3"],          mid: ["D4", "E4", "G4", "A4"],    arp: ["A2", "E3", "G3", "A3", "D4", "E4"] },
-  // F minor chords for Section E (Storm Climax)
-  Fm:    { bass: "F2",  low: ["F3", "C4"],          mid: ["F4", "Ab4", "C5"],         arp: ["F3", "C4", "F4", "Ab4", "C5", "F5"] },
-  Db:    { bass: "Db2", low: ["Db3", "Ab3"],        mid: ["F4", "Ab4", "Db5"],        arp: ["Db3", "Ab3", "Db4", "F4", "Ab4", "Db5"] },
-  Eb:    { bass: "Eb2", low: ["Eb3", "Bb3"],        mid: ["Eb4", "G4", "Bb4"],        arp: ["Eb3", "Bb3", "Eb4", "G4", "Bb4", "Eb5"] },
-  Cm:    { bass: "C2",  low: ["C3", "G3"],          mid: ["Eb4", "G4", "C5"],         arp: ["C3", "G3", "C4", "Eb4", "G4", "C5"] },
-  Ab:    { bass: "Ab1", low: ["Ab2", "Eb3"],        mid: ["Eb4", "Ab4", "C5"],        arp: ["Ab2", "Eb3", "Ab3", "C4", "Eb4", "Ab4"] },
-  Bbm7:  { bass: "Bb1", low: ["Bb2", "Ab3"],        mid: ["F4", "Ab4", "Bb4", "Db5"], arp: ["Bb2", "F3", "Ab3", "Bb3", "Db4", "F4"] },
+  Dm:      { bass: "D2",  low: ["D3", "A3"],          mid: ["D4", "F4", "A4"],          arp: ["D3", "A3", "D4", "F4", "A4", "D5"] },
+  Dm9:     { bass: "D2",  low: ["D3", "A3"],          mid: ["E4", "F4", "A4"],          arp: ["D3", "A3", "E4", "F4", "A4", "D5"] },
+  Em:      { bass: "E2",  low: ["E3", "B3"],          mid: ["E4", "G4", "B4"],          arp: ["E3", "B3", "E4", "G4", "B4", "E5"] },
+  Em7b5:   { bass: "E2",  low: ["E3", "Bb3"],         mid: ["D4", "G4", "Bb4"],         arp: ["E3", "Bb3", "D4", "G4", "Bb4", "E5"] },
+  F:       { bass: "F2",  low: ["F3", "C4"],          mid: ["C4", "F4", "A4"],          arp: ["F3", "C4", "F4", "A4", "C5", "F5"] },
+  Fmaj7:   { bass: "F2",  low: ["F3", "C4"],          mid: ["E4", "F4", "A4"],          arp: ["F3", "C4", "E4", "F4", "A4", "C5"] },
+  "F/A":   { bass: "A2",  low: ["A2", "F3"],          mid: ["C4", "F4", "A4"],          arp: ["A2", "F3", "C4", "F4", "A4", "C5"] },
+  Bb:      { bass: "Bb1", low: ["Bb2", "F3"],         mid: ["D4", "F4", "Bb4"],         arp: ["Bb2", "F3", "Bb3", "D4", "F4", "Bb4"] },
+  Bbmaj7:  { bass: "Bb1", low: ["Bb2", "F3"],         mid: ["D4", "F4", "A4"],          arp: ["Bb2", "F3", "A3", "D4", "F4", "A4"] },
+  C:       { bass: "C2",  low: ["C3", "G3"],          mid: ["C4", "E4", "G4"],          arp: ["C3", "G3", "C4", "E4", "G4", "C5"] },
+  C6:      { bass: "C2",  low: ["C3", "G3"],          mid: ["E4", "G4", "A4"],          arp: ["C3", "G3", "C4", "E4", "A4", "C5"] },
+  C7:      { bass: "C2",  low: ["C3", "Bb3"],         mid: ["C4", "E4", "G4", "Bb4"],   arp: ["C3", "G3", "Bb3", "C4", "E4", "G4"] },
+  C7b9:    { bass: "C2",  low: ["C3", "Bb3"],         mid: ["Db4", "E4", "G4", "Bb4"],  arp: ["C3", "G3", "Bb3", "Db4", "E4", "G4"] },
+  Am:      { bass: "A1",  low: ["A2", "E3"],          mid: ["C4", "E4", "A4"],          arp: ["A2", "E3", "A3", "C4", "E4", "A4"] },
+  Am7:     { bass: "A1",  low: ["A2", "G3"],          mid: ["C4", "E4", "G4", "A4"],    arp: ["A2", "E3", "G3", "C4", "E4", "A4"] },
+  Gm:      { bass: "G1",  low: ["G2", "D3"],          mid: ["D4", "G4", "Bb4"],         arp: ["G2", "D3", "G3", "Bb3", "D4", "G4"] },
+  Gm7:     { bass: "G1",  low: ["G2", "F3"],          mid: ["D4", "F4", "G4", "Bb4"],   arp: ["G2", "D3", "F3", "G3", "Bb3", "D4"] },
+  Gm9:     { bass: "G1",  low: ["G2", "F3"],          mid: ["D4", "G4", "A4", "Bb4"],   arp: ["G2", "D3", "F3", "A3", "Bb3", "D4"] },
+  Edim7:   { bass: "E2",  low: ["E3", "Bb3"],         mid: ["Db4", "E4", "G4", "Bb4"],  arp: ["E3", "G3", "Bb3", "Db4", "E4", "G4"] },
+  A7:      { bass: "A1",  low: ["A2", "G3"],          mid: ["C#4", "E4", "G4", "A4"],   arp: ["A2", "E3", "G3", "A3", "C#4", "E4"] },
+  A7b9:    { bass: "A1",  low: ["A2", "G3"],          mid: ["C#4", "E4", "G4", "Bb4"],  arp: ["A2", "E3", "G3", "Bb3", "C#4", "E4"] },
+  A7sus4:  { bass: "A1",  low: ["A2", "G3"],          mid: ["D4", "E4", "G4", "A4"],    arp: ["A2", "E3", "G3", "A3", "D4", "E4"] },
+  // F minor chords
+  Fm:      { bass: "F2",  low: ["F3", "C4"],          mid: ["F4", "Ab4", "C5"],         arp: ["F3", "C4", "F4", "Ab4", "C5", "F5"] },
+  "Fm/C":  { bass: "C2",  low: ["C3", "Ab3"],         mid: ["F4", "Ab4", "C5"],         arp: ["C3", "Ab3", "C4", "F4", "Ab4", "C5"] },
+  Db:      { bass: "Db2", low: ["Db3", "Ab3"],        mid: ["F4", "Ab4", "Db5"],        arp: ["Db3", "Ab3", "Db4", "F4", "Ab4", "Db5"] },
+  Eb:      { bass: "Eb2", low: ["Eb3", "Bb3"],        mid: ["Eb4", "G4", "Bb4"],        arp: ["Eb3", "Bb3", "Eb4", "G4", "Bb4", "Eb5"] },
+  Cm:      { bass: "C2",  low: ["C3", "G3"],          mid: ["Eb4", "G4", "C5"],         arp: ["C3", "G3", "C4", "Eb4", "G4", "C5"] },
+  Ab:      { bass: "Ab1", low: ["Ab2", "Eb3"],        mid: ["Eb4", "Ab4", "C5"],        arp: ["Ab2", "Eb3", "Ab3", "C4", "Eb4", "Ab4"] },
+  Bbm7:    { bass: "Bb1", low: ["Bb2", "Ab3"],        mid: ["F4", "Ab4", "Bb4", "Db5"], arp: ["Bb2", "F3", "Ab3", "Bb3", "Db4", "F4"] },
 };
 
-// Waltz accompaniment helper: pizzicato oom-pah-pah + harp arpeggios
+function safeTromboneBass(bassName) {
+  const m = midi(bassName);
+  return m < 40 ? m + 12 : m;
+}
+
 function addWaltzPizz(bar, chordName, v = 76) {
   const c = CHORDS[chordName];
   pizz.addNote(midi(c.bass) + 12, b(bar, 0), 0.45, vel(v, 8));
@@ -412,7 +452,6 @@ function addHarpWaltz(bar, chordName, v = 70, pattern = "rising") {
       harp.addNote(arp[idx[i]], b(bar, i * 0.5), 0.65, vel(v, i === 0 ? 10 : -2));
     }
   } else if (pattern === "storm") {
-    // 6-note sweeping 8th-note arpeggio up an octave
     for (let i = 0; i < 6; i++) {
       const p = midi(arp[i % arp.length]) + (i >= 4 ? 12 : 0);
       harp.addNote(p, b(bar, i * 0.5), 0.8, vel(v, i === 0 ? 12 : 2));
@@ -432,32 +471,36 @@ function addTimpaniWaltz(bar, pitchName, v = 80, roll = false) {
 }
 
 // ---------------------------------------------------------------------------
-// Initialize CC 11 (Expression) at beat 0 on all sustained/expressive tracks
+// Initialize CC 11 (Expression) at beat 0 on all expressive tracks
 // ---------------------------------------------------------------------------
-const allExprTracks = [flute, oboe, bassoon, trumpet, horns, trombone, choir, violin, strings, tremolo, cello, contrabass];
-for (const t of allExprTracks) {
-  t.setCC(11, 0, 72);
+const START_CC11 = new Map([
+  [flute, 72],
+  [oboe, 72],
+  [bassoon, 62],
+  [trumpet, 72],
+  [horns, 60],
+  [trombone, 60],
+  [choir, 45],
+  [violin, 72],
+  [strings, 52],
+  [tremolo, 26],
+  [cello, 64],
+  [contrabass, 72],
+]);
+for (const [t, v] of START_CC11.entries()) {
+  t.setCC(11, 0, v);
 }
-// Tremolo starts very quiet for eerie wind shimmer
-tremolo.setCC(11, 0, 26);
-strings.setCC(11, 0, 52);
-choir.setCC(11, 0, 45);
-horns.setCC(11, 0, 60);
-trombone.setCC(11, 0, 60);
-trumpet.setCC(11, 0, 72);
-bassoon.setCC(11, 0, 62);
-cello.setCC(11, 0, 64);
+// Piano sustain pedal starts off at beat 0
+piano.setCC(64, 0, 0);
 
 // ===========================================================================
 // SECTION A: Intro — The Eerie Windmill (Bars 1–8, Beats 0–24, p -> mp)
-// Harmony: Dm | Em | F | Em (x2)
 // ===========================================================================
 const INTRO_CHORDS = ["Dm", "Em", "F", "Em", "Dm", "Em", "F", "Em"];
 
-// Eerie high tremolo wind pedal (A5 + D6) swelling gently across intro
 tremolo.addChord(["A5", "D6"], b(1, 0), 23.8, 56);
-tremolo.rampCC(11, b(1, 0), b(5, 0), 26, 48, 1.0);
-tremolo.rampCC(11, b(5, 0), b(9, 0), 48, 62, 1.0);
+tremolo.rampCC(11, b(1, 0), b(5, 0), 26, 46, 1.0);
+tremolo.rampCC(11, b(5, 0), b(9, 0), 46, 60, 1.0);
 
 for (let i = 0; i < 8; i++) {
   const bar = 1 + i;
@@ -465,35 +508,29 @@ for (let i = 0; i < 8; i++) {
   const c = CHORDS[ch];
   const baseV = 56 + i * 3;
 
-  // Celesta eerie music-box waltz motif
   celesta.addNote(midi(c.mid[0]) + 12, b(bar, 0), 0.9, vel(baseV, 6));
   celesta.addNote(midi(c.mid[1]) + 12, b(bar, 1.0), 0.9, vel(baseV, -2));
   celesta.addNote(midi(c.mid[2]) + 12, b(bar, 2.0), 0.9, vel(baseV, 2));
   if (i >= 4) {
-    // Upper octave sparkle on offbeat
     celesta.addNote(midi(c.mid[2]) + 24, b(bar, 2.5), 0.45, vel(baseV, -8));
   }
 
-  // Harp gentle rising arpeggio
   addHarpWaltz(bar, ch, 52 + i * 2, "swirl");
-
-  // Pizzicato quiet pulse entering from bar 1
   addWaltzPizz(bar, ch, 54 + i * 2);
 
-  // Bassoon + Cello shadow entry at bar 5
   if (i >= 4) {
     bassoon.addNote(midi(c.bass) + 12, b(bar, 0), 2.8, vel(62 + (i - 4) * 4));
     cello.addNote(c.low[1], b(bar, 0), 1.9, vel(58 + (i - 4) * 4));
     cello.addNote(c.mid[0], b(bar, 2.0), 0.9, vel(56 + (i - 4) * 4));
-    // Soft contrabass downbeat
     contrabass.addNote(c.bass, b(bar, 0), 2.7, vel(56 + (i - 4) * 4));
   }
 }
-bassoon.rampCC(11, b(5, 0), b(9, 0), 56, 78, 1.0);
-cello.rampCC(11, b(5, 0), b(9, 0), 58, 82, 1.0);
+bassoon.rampCC(11, b(5, 0), b(9, 0), 56, 76, 1.0);
+cello.rampCC(11, b(5, 0), b(9, 0), 58, 80, 1.0);
 
 // ===========================================================================
 // SECTION B: Theme I — The Gathering Clouds (Bars 9–24, Beats 24–72, mp -> mf)
+// Faithful statement so the iconic melody is established cleanly
 // ===========================================================================
 const THEME1_CHORDS = [
   "Dm", "Bb", "C", "Am",
@@ -502,19 +539,14 @@ const THEME1_CHORDS = [
   "Bb", "A7", "Dm", "Dm",
 ];
 
-// Bars 9-16: Oboe solo lead
-oboe.rampCC(11, b(9, 0), b(17, 0), 76, 94, 1.0);
-emitMelody(oboe, 9, THEME_DM, { transpose: 0, baseVel: 88, legato: 1.0, startBarIdx: 0, endBarIdx: 8 });
+oboe.rampCC(11, b(9, 0), b(17, 0), 76, 92, 1.0);
+emitMelody(oboe, 9, THEME_FAITHFUL, { transpose: 0, baseVel: 88, legato: 1.0, startBarIdx: 0, endBarIdx: 8 });
 
-// Bars 17-24: Flute (octave up) + Violin (unison/octave) lift the melody
-flute.rampCC(11, b(17, 0), b(25, 0), 82, 98, 1.0);
-violin.rampCC(11, b(17, 0), b(25, 0), 80, 96, 1.0);
-emitMelody(flute, 9, THEME_DM, { transpose: 12, baseVel: 86, legato: 1.0, startBarIdx: 8, endBarIdx: 16 });
-emitMelody(violin, 9, THEME_DM, { transpose: 0, baseVel: 88, legato: 1.02, startBarIdx: 8, endBarIdx: 16 });
-// Oboe drops to subtle harmony/doubling on bars 17-20 then rests
-emitMelody(oboe, 9, THEME_DM, { transpose: 0, baseVel: 70, legato: 1.0, startBarIdx: 8, endBarIdx: 12 });
+flute.rampCC(11, b(17, 0), b(25, 0), 80, 94, 1.0);
+violin.rampCC(11, b(17, 0), b(25, 0), 78, 92, 1.0);
+emitMelody(flute, 9, THEME_FAITHFUL, { transpose: 12, baseVel: 84, legato: 1.0, startBarIdx: 8, endBarIdx: 16 });
+emitMelody(violin, 9, THEME_FAITHFUL, { transpose: 0, baseVel: 86, legato: 1.02, startBarIdx: 8, endBarIdx: 16 });
 
-// Expressive Cello counter-melody across Bars 9-24 (filling held melody notes!)
 const CELLO_COUNTER_B = [
   [9, 0.0, 1.9, "D3", 74], [9, 2.0, 0.9, "F3", 72],
   [10, 0.0, 1.4, "Bb3", 78], [10, 1.5, 0.45, "A3", 74], [10, 2.0, 0.9, "F3", 72],
@@ -524,260 +556,387 @@ const CELLO_COUNTER_B = [
   [14, 0.0, 0.9, "F3", 74], [14, 1.0, 0.9, "C4", 82], [14, 2.0, 0.9, "Bb3", 78],
   [15, 0.0, 1.9, "G3", 78], [15, 2.0, 0.9, "Bb3", 80],
   [16, 0.0, 0.9, "A3", 82], [16, 1.0, 0.9, "G3", 78], [16, 2.0, 0.9, "C#3", 76],
-  // Second half richer
-  [17, 0.0, 1.9, "D3", 82], [17, 2.0, 0.9, "A3", 84],
-  [18, 0.0, 1.4, "Bb3", 86], [18, 1.5, 0.45, "A3", 82], [18, 2.0, 0.9, "F3", 80],
-  [19, 0.0, 1.9, "G3", 84], [19, 2.0, 0.9, "C4", 86],
-  [20, 0.0, 0.9, "C4", 84], [20, 1.0, 0.9, "B3", 82], [20, 2.0, 0.9, "A3", 80],
-  [21, 0.0, 1.9, "Bb3", 84], [21, 2.0, 0.9, "F3", 80],
-  [22, 0.0, 0.9, "E3", 82], [22, 1.0, 0.9, "G3", 84], [22, 2.0, 0.9, "C#3", 82],
-  [23, 0.0, 2.8, "D3", 84],
-  [24, 0.0, 0.9, "D3", 82], [24, 1.0, 0.9, "F3", 86], [24, 2.0, 0.9, "A3", 90],
+  [17, 0.0, 1.9, "D3", 80], [17, 2.0, 0.9, "A3", 82],
+  [18, 0.0, 1.4, "Bb3", 84], [18, 1.5, 0.45, "A3", 80], [18, 2.0, 0.9, "F3", 78],
+  [19, 0.0, 1.9, "G3", 82], [19, 2.0, 0.9, "C4", 84],
+  [20, 0.0, 0.9, "C4", 82], [20, 1.0, 0.9, "B3", 80], [20, 2.0, 0.9, "A3", 78],
+  [21, 0.0, 1.9, "Bb3", 82], [21, 2.0, 0.9, "F3", 78],
+  [22, 0.0, 0.9, "E3", 80], [22, 1.0, 0.9, "G3", 82], [22, 2.0, 0.9, "C#3", 80],
+  [23, 0.0, 2.8, "D3", 82],
+  [24, 0.0, 0.9, "D3", 80], [24, 1.0, 0.9, "E3", 82], [24, 2.0, 0.9, "F3", 84],
 ];
 for (const [bar, beatOff, dur, noteName, v] of CELLO_COUNTER_B) {
   cello.addNote(noteName, b(bar, beatOff), dur, v);
 }
 
-// Accompaniment across Bars 9-24
-strings.rampCC(11, b(9, 0), b(17, 0), 56, 78, 1.0);
-strings.rampCC(11, b(17, 0), b(25, 0), 78, 94, 1.0);
-horns.rampCC(11, b(17, 0), b(25, 0), 66, 88, 1.0);
-tremolo.rampCC(11, b(9, 0), b(17, 0), 42, 54, 1.0);
-tremolo.rampCC(11, b(17, 0), b(25, 0), 54, 74, 1.0);
+strings.rampCC(11, b(9, 0), b(17, 0), 54, 74, 1.0);
+strings.rampCC(11, b(17, 0), b(25, 0), 74, 88, 1.0);
+horns.rampCC(11, b(17, 0), b(25, 0), 62, 82, 1.0);
+tremolo.rampCC(11, b(9, 0), b(25, 0), 42, 64, 1.0);
 
 for (let i = 0; i < 16; i++) {
   const bar = 9 + i;
   const ch = THEME1_CHORDS[i];
   const c = CHORDS[ch];
-  const isSecondHalf = i >= 8;
+  const second = i >= 8;
 
-  addWaltzPizz(bar, ch, isSecondHalf ? 82 : 72);
-  addHarpWaltz(bar, ch, isSecondHalf ? 76 : 66, isSecondHalf ? "rising" : "swirl");
-  contrabass.addNote(c.bass, b(bar, 0), 2.7, isSecondHalf ? 82 : 70);
-  bassoon.addNote(c.low[0], b(bar, 0), 1.9, isSecondHalf ? 76 : 66);
-  bassoon.addNote(c.low[1], b(bar, 2.0), 0.9, isSecondHalf ? 74 : 64);
+  addWaltzPizz(bar, ch, second ? 80 : 70);
+  addHarpWaltz(bar, ch, second ? 74 : 64, second ? "rising" : "swirl");
+  contrabass.addNote(c.bass, b(bar, 0), 2.7, second ? 80 : 68);
+  bassoon.addNote(c.low[0], b(bar, 0), 1.9, second ? 74 : 64);
+  bassoon.addNote(c.low[1], b(bar, 2.0), 0.9, second ? 72 : 62);
+  strings.addChord(c.mid.slice(0, 3), b(bar, 0), 2.9, second ? 74 : 64);
+  tremolo.addNote(midi(c.mid[2]) + 12, b(bar, 0), 2.9, second ? 62 : 50);
 
-  // Sustained string ensemble chord bed
-  strings.addChord(c.mid.slice(0, 3), b(bar, 0), 2.9, isSecondHalf ? 78 : 66);
-
-  // Subtle tremolo upper fifth/octave
-  tremolo.addNote(midi(c.mid[2]) + 12, b(bar, 0), 2.9, isSecondHalf ? 66 : 52);
-
-  // French horns enter warmly at bar 17 as second chordal layer
-  if (isSecondHalf) {
-    horns.addChord([c.low[1], c.mid[0]], b(bar, 0), 2.8, 76);
-    // Quiet timpani heartbeat
+  if (second) {
+    horns.addChord([c.low[1], c.mid[0]], b(bar, 0), 2.8, 72);
     const timpNote = ch.startsWith("A") ? "A2" : ch.startsWith("Bb") ? "Bb2" : ch.startsWith("C") ? "C3" : ch.startsWith("G") ? "G2" : "D3";
-    addTimpaniWaltz(bar, timpNote, 68 + (i - 8) * 2, i === 15);
-    // Triangle sparkle on phrase downbeats
-    if (i === 8 || i === 12) {
-      perc.addNote(TRI, b(bar, 0), 1.5, 62);
-    }
+    addTimpaniWaltz(bar, timpNote, 66 + (i - 8) * 2, false);
+    if (i === 8 || i === 12) perc.addNote(TRI, b(bar, 0), 1.5, 60);
   }
 }
 
 // ===========================================================================
-// SECTION C: Bridge — Rising Wind (Bars 25–32, Beats 72–96, mf -> ff)
-// Driving storm ostinato, horn motif quotes, hemiola climax buildup
+// SECTION C: Pre-Chorus / Development (Bars 25–36, Beats 72–108, mf -> f)
+// 12 bars of NEW thematic development spun from the leap + neighbor turn
+// Circle-of-fifths sequence: Dm | Gm | C | F | Bb | Gm7 | Edim7 | A7 | Dm | Bb | Gm7 | A7b9
 // ===========================================================================
-const BRIDGE_CHORDS = ["Dm", "Gm/D", "Edim7/D", "A7/C#", "Dm", "Bb", "Gm7", "A7b9"];
+const PRECHORUS_CHORDS = [
+  "Dm", "Gm", "C", "F",
+  "Bb", "Gm7", "Edim7", "A7",
+  "Dm", "Bb", "Gm7", "A7b9",
+];
 
-strings.rampCC(11, b(25, 0), b(33, 0), 88, 118, 0.5);
-tremolo.rampCC(11, b(25, 0), b(33, 0), 74, 114, 0.5);
-horns.rampCC(11, b(25, 0), b(33, 0), 84, 116, 0.5);
-trombone.rampCC(11, b(25, 0), b(33, 0), 74, 112, 0.5);
-flute.rampCC(11, b(25, 0), b(33, 0), 86, 112, 0.5);
-cello.rampCC(11, b(25, 0), b(33, 0), 86, 112, 0.5);
+// New Pre-Chorus melody (Violin + Oboe call, Flute/Horns response!)
+const PRECHORUS_LEAD = [
+  // Rising circle-of-fifths sequence from the D-F-D5 leap
+  [25, 0.0, 0.45, "D5", 88], [25, 0.5, 0.45, "F5", 92], [25, 1.0, 1.9, "A5", 98],
+  [26, 0.0, 0.95, "G5", 94], [26, 1.0, 0.95, "F5", 90], [26, 2.0, 0.95, "D5", 88],
+  [27, 0.0, 0.45, "C5", 90], [27, 0.5, 0.45, "E5", 94], [27, 1.0, 1.9, "G5", 100],
+  [28, 0.0, 0.95, "F5", 96], [28, 1.0, 0.95, "E5", 92], [28, 2.0, 0.95, "C5", 90],
+  // Soaring sequence peak & chromatic descent
+  [29, 0.0, 0.45, "D5", 94], [29, 0.5, 0.45, "F5", 98], [29, 1.0, 1.4, "Bb5", 104], [29, 2.5, 0.45, "A5", 98],
+  [30, 0.0, 0.95, "G5", 98], [30, 1.0, 0.95, "F5", 94], [30, 2.0, 0.95, "D5", 92],
+  [31, 0.0, 0.95, "E5", 96], [31, 1.0, 0.45, "G5", 100], [31, 1.5, 0.45, "Bb5", 104], [31, 2.0, 0.95, "G5", 100],
+  [32, 0.0, 1.9, "A5", 106], [32, 2.0, 0.95, "E5", 100],
+  // Driving buildup into Theme II
+  [33, 0.0, 0.45, "F5", 102], [33, 0.5, 0.45, "E5", 100], [33, 1.0, 0.95, "D5", 104], [33, 2.0, 0.95, "A5", 108],
+  [34, 0.0, 1.4, "Bb5", 110], [34, 1.5, 0.45, "A5", 106], [34, 2.0, 0.95, "F5", 104],
+  [35, 0.0, 0.95, "G5", 108], [35, 1.0, 0.95, "Bb5", 112], [35, 2.0, 0.95, "G5", 108],
+  [36, 0.0, 1.4, "A5", 114], [36, 1.5, 1.4, "C#6", 118],
+];
+for (const [bar, beatOff, dur, noteName, v] of PRECHORUS_LEAD) {
+  violin.addNote(noteName, b(bar, beatOff), dur, v);
+  if (bar >= 29) {
+    flute.addNote(noteName, b(bar, beatOff), dur, vel(v, -4));
+  }
+}
+// Oboe echoes in bars 25-28 a 3rd/6th below
+oboe.rampCC(11, b(25, 0), b(29, 0), 86, 98, 1.0);
+oboe.addNote("F4", b(25, 1.0), 1.9, 86);
+oboe.addNote("Bb4", b(26, 0.0), 1.9, 88);
+oboe.addNote("E4", b(27, 1.0), 1.9, 88);
+oboe.addNote("A4", b(28, 0.0), 1.9, 90);
 
-for (let i = 0; i < 8; i++) {
+// French Horn counter-calls & hemiola launch (bars 25-36)
+horns.rampCC(11, b(25, 0), b(37, 0), 82, 114, 0.5);
+horns.addNote("A4", b(25, 2.0), 0.9, 88);
+horns.addNote("Bb4", b(26, 0.0), 1.9, 92);
+horns.addNote("G4", b(27, 2.0), 0.9, 90);
+horns.addNote("A4", b(28, 0.0), 1.9, 94);
+horns.addNote("F4", b(29, 1.0), 1.9, 96);
+horns.addNote("G4", b(30, 1.0), 1.9, 98);
+horns.addNote("Bb4", b(31, 0.0), 2.8, 102);
+horns.addNote("A4", b(32, 0.0), 2.8, 106);
+// Hemiola punches across bars 33-36 (2-beat chords against 3/4)
+horns.addChord(["D4", "A4"], b(33, 0.0), 1.8, 106);
+horns.addChord(["F4", "D5"], b(33, 2.0), 1.8, 108);
+horns.addChord(["D4", "Bb4"], b(34, 1.0), 1.8, 110);
+horns.addChord(["G4", "D5"], b(35, 0.0), 1.8, 112);
+horns.addChord(["E4", "C#5"], b(35, 2.0), 1.8, 116);
+horns.addChord(["G4", "E5"], b(36, 1.0), 1.9, 120);
+
+// Trumpet enters at bars 35-36 to herald Theme II
+trumpet.rampCC(11, b(35, 0), b(37, 0), 86, 112, 0.5);
+trumpet.addNote("G4", b(35, 0.0), 1.4, 98);
+trumpet.addNote("Bb4", b(35, 1.5), 1.4, 104);
+trumpet.addNote("A4", b(36, 0.0), 1.4, 108);
+trumpet.addNote("C#5", b(36, 1.5), 1.4, 114);
+
+violin.rampCC(11, b(25, 0), b(37, 0), 90, 114, 0.5);
+flute.rampCC(11, b(25, 0), b(37, 0), 86, 112, 0.5);
+strings.rampCC(11, b(25, 0), b(37, 0), 86, 114, 0.5);
+tremolo.rampCC(11, b(25, 0), b(37, 0), 64, 108, 0.5);
+trombone.rampCC(11, b(29, 0), b(37, 0), 76, 108, 0.5);
+cello.rampCC(11, b(25, 0), b(37, 0), 84, 110, 0.5);
+
+for (let i = 0; i < 12; i++) {
   const bar = 25 + i;
-  const ch = BRIDGE_CHORDS[i];
+  const ch = PRECHORUS_CHORDS[i];
   const c = CHORDS[ch];
-  const v = 86 + i * 4;
+  const v = 82 + i * 3;
 
-  // Driving 8th-note string ostinato (churning storm figure)
-  const ostPitches = [c.mid[0], c.mid[1], c.mid[2], c.mid[1], c.mid[2], c.mid[0]];
+  // Driving 8th-note inner string ostinato
+  const ost = [c.mid[0], c.mid[1], c.mid[2], c.mid[1], c.mid[2], c.mid[0]];
   for (let k = 0; k < 6; k++) {
-    strings.addNote(ostPitches[k], b(bar, k * 0.5), 0.42, vel(v, k === 0 ? 10 : -4));
-    // Violin doubles top of ostinato from bar 29
-    if (i >= 4) {
-      violin.addNote(midi(ostPitches[k]) + 12, b(bar, k * 0.5), 0.42, vel(v, k === 0 ? 10 : -2));
-    }
+    strings.addNote(ost[k], b(bar, k * 0.5), 0.42, vel(v, k === 0 ? 10 : -4));
   }
+  tremolo.addChord(c.mid.map((n) => midi(n) + 12), b(bar, 0), 2.9, vel(v - 10));
+  addHarpWaltz(bar, ch, v - 4, i >= 8 ? "storm" : "rising");
+  addWaltzPizz(bar, ch, v - 4);
 
-  // Swirling woodwind 8ths (Flute) climbing in intensity, kept in comfortable >= E4 register
-  for (let k = 0; k < 6; k++) {
-    let fp = midi(c.arp[k % c.arp.length]) + 12;
-    while (fp < 64) fp += 12;
-    flute.addNote(fp, b(bar, k * 0.5), 0.44, vel(v - 6, k * 2));
-  }
-
-  // Tremolo high tension chords
-  tremolo.addChord(c.mid.map((n) => midi(n) + 12), b(bar, 0), 2.9, vel(v - 8));
-
-  // Harp storm sweep
-  addHarpWaltz(bar, ch, v - 4, "storm");
-
-  // Heavy low foundation: Contrabass + Cello + Bassoon + Trombone
-  contrabass.addNote(c.bass, b(bar, 0), 2.8, vel(v + 4));
+  contrabass.addNote(c.bass, b(bar, 0), 2.7, vel(v + 2));
   cello.addNote(c.low[0], b(bar, 0), 1.4, vel(v));
   cello.addNote(c.low[1], b(bar, 1.5), 1.4, vel(v + 2));
-  bassoon.addNote(c.low[0], b(bar, 0), 2.8, vel(v - 4));
-  const tbBass = midi(c.bass) < 40 ? midi(c.bass) + 12 : midi(c.bass);
-  trombone.addChord([tbBass, c.low[1]], b(bar, 0), 2.8, vel(v - 4));
+  bassoon.addNote(c.low[0], b(bar, 0), 2.8, vel(v - 6));
 
-  // Timpani thunder
-  const timpNote = i < 3 ? "D2" : i === 3 ? "C#3" : i === 4 ? "D2" : i === 5 ? "Bb2" : i === 6 ? "G2" : "A2";
-  addTimpaniWaltz(bar, timpNote, v, i >= 6);
-
-  // Percussion: bass drum & snare drive
-  perc.addNote(BD, b(bar, 0), 0.5, vel(v));
   if (i >= 4) {
+    trombone.addChord([safeTromboneBass(c.bass), c.low[1]], b(bar, 0), 2.8, vel(v - 6));
+  }
+
+  const timpPitch = c.bass.replace("1", "2");
+  addTimpaniWaltz(bar, timpPitch, v - 2, i >= 10);
+  if (i >= 4) {
+    perc.addNote(BD, b(bar, 0), 0.5, vel(v));
+  }
+  if (i >= 8) {
     perc.addNote(SD, b(bar, 1.0), 0.3, vel(v - 14));
     perc.addNote(SD, b(bar, 2.0), 0.3, vel(v - 10));
-    perc.addNote(TAMB, b(bar, 1.0), 0.3, vel(v - 20));
-    perc.addNote(TAMB, b(bar, 2.0), 0.3, vel(v - 18));
   }
-  if (i === 7) {
-    // Crescendo snare roll into Theme II
+  if (i === 11) {
     for (let k = 0; k < 6; k++) {
-      perc.addNote(SD, b(bar, k * 0.5), 0.25, vel(76 + k * 8));
+      perc.addNote(SD, b(bar, k * 0.5), 0.25, vel(80 + k * 7));
     }
   }
 }
 
-// Heroic French Horn motif quoting Song of Storms in Bridge (bars 25-32)
-horns.addNote("D4", b(25, 0), 0.45, 92);
-horns.addNote("F4", b(25, 0.5), 0.45, 96);
-horns.addNote("D5", b(25, 1.0), 1.9, 102);
-horns.addNote("Bb4", b(26, 0), 2.8, 98);
-horns.addNote("A4", b(27, 0), 1.9, 98);
-horns.addNote("G4", b(27, 2.0), 0.9, 96);
-horns.addNote("A4", b(28, 0), 2.8, 104);
-// Hemiola punches across bars 29-32 (2-beat groupings inside 3/4!)
-horns.addChord(["D4", "A4"], b(29, 0), 1.8, 106);
-horns.addChord(["F4", "D5"], b(29, 2.0), 1.8, 108);
-horns.addChord(["D4", "Bb4"], b(30, 1.0), 1.8, 110);
-horns.addChord(["G4", "D5"], b(31, 0), 1.8, 112);
-horns.addChord(["E4", "C#5"], b(31, 2.0), 1.8, 116);
-horns.addChord(["G4", "E5"], b(32, 1.0), 1.9, 120);
-
-// Trumpet enters on bars 31-32 fanfare launch
-trumpet.rampCC(11, b(31, 0), b(33, 0), 86, 116, 0.5);
-trumpet.addNote("G4", b(31, 0), 1.4, 102);
-trumpet.addNote("Bb4", b(31, 1.5), 1.4, 108);
-trumpet.addNote("A4", b(32, 0), 1.4, 112);
-trumpet.addNote("C#5", b(32, 1.5), 1.4, 118);
-
 // ===========================================================================
-// SECTION D: Theme II — The Storm Breaks (Bars 33–48, Beats 96–144, f -> ff)
-// Full orchestral D minor statement, modulating via C7b9 (bar 48) -> F minor
+// SECTION D: Theme II — First Surge (Bars 37–52, Beats 108–156, f -> drop!)
+// Arranged D minor melody with soaring contour, then sudden drop at bar 52
 // ===========================================================================
 const THEME2_CHORDS = [
   "Dm", "Bbmaj7", "C", "Am7",
   "Gm7", "F/A", "Bb", "A7",
   "Dm", "Bb", "C", "Am",
-  "Dm", "Bb", "Gm7", "C7b9",
+  "Gm7", "A7", "Dm", "Dm",
 ];
 
-// Crash cymbal on Bar 33 downbeat!
-perc.addNote(CRASH, b(33, 0), 2.5, 112);
-perc.addNote(CRASH, b(41, 0), 2.5, 114);
+perc.addNote(CRASH, b(37, 0), 2.5, 112);
+perc.addNote(CRASH, b(45, 0), 2.5, 114);
 
-// Dynamic shaping for Theme II
-flute.rampCC(11, b(33, 0), b(49, 0), 106, 118, 1.0);
-violin.rampCC(11, b(33, 0), b(49, 0), 108, 120, 1.0);
-trumpet.rampCC(11, b(33, 0), b(49, 0), 102, 116, 1.0);
-strings.rampCC(11, b(33, 0), b(49, 0), 106, 118, 1.0);
-horns.rampCC(11, b(33, 0), b(49, 0), 104, 118, 1.0);
-trombone.rampCC(11, b(33, 0), b(49, 0), 100, 116, 1.0);
-tremolo.rampCC(11, b(33, 0), b(49, 0), 96, 114, 1.0);
-cello.rampCC(11, b(33, 0), b(49, 0), 104, 116, 1.0);
+flute.rampCC(11, b(37, 0), b(51, 0), 104, 114, 1.0);
+flute.rampCC(11, b(51, 0), b(53, 0), 114, 62, 0.5);
+violin.rampCC(11, b(37, 0), b(51, 0), 106, 116, 1.0);
+violin.rampCC(11, b(51, 0), b(53, 0), 116, 54, 0.5);
+trumpet.rampCC(11, b(37, 0), b(51, 0), 100, 110, 1.0);
+strings.rampCC(11, b(37, 0), b(51, 0), 104, 114, 1.0);
+strings.rampCC(11, b(51, 0), b(53, 0), 114, 48, 0.5);
+horns.rampCC(11, b(37, 0), b(51, 0), 102, 112, 1.0);
+trombone.rampCC(11, b(37, 0), b(51, 0), 98, 108, 1.0);
+tremolo.rampCC(11, b(37, 0), b(51, 0), 92, 104, 1.0);
+tremolo.rampCC(11, b(51, 0), b(53, 0), 104, 34, 0.5);
+cello.rampCC(11, b(37, 0), b(51, 0), 102, 112, 1.0);
+cello.rampCC(11, b(51, 0), b(53, 0), 112, 62, 0.5);
 
-// Lead melody: Violin (8va) + Flute (8va) + String Ensemble (unison) + Trumpet (crisp attack & brass fire)
-emitMelody(violin, 33, THEME_DM, { transpose: 12, baseVel: 106, legato: 1.02, startBarIdx: 0, endBarIdx: 15 });
-emitMelody(flute, 33, THEME_DM, { transpose: 12, baseVel: 102, legato: 1.0, startBarIdx: 0, endBarIdx: 15 });
-emitMelody(strings, 33, THEME_DM, { transpose: 12, baseVel: 96, legato: 1.02, startBarIdx: 0, endBarIdx: 15 });
-emitMelody(trumpet, 33, THEME_DM, { transpose: 0, baseVel: 100, legato: 0.96, startBarIdx: 0, endBarIdx: 15 });
+// Arranged melody on Violin + Flute + String Ensemble + Trumpet
+emitMelody(violin, 37, THEME_ARRANGED_D, { transpose: 12, baseVel: 104, legato: 1.02 });
+emitMelody(flute, 37, THEME_ARRANGED_D, { transpose: 12, baseVel: 100, legato: 1.0 });
+emitMelody(strings, 37, THEME_ARRANGED_D, { transpose: 12, baseVel: 94, legato: 1.02, startBarIdx: 0, endBarIdx: 15 });
+emitMelody(trumpet, 37, THEME_ARRANGED_D, { transpose: 0, baseVel: 98, legato: 0.96, startBarIdx: 0, endBarIdx: 15 });
 
-// Bar 48 pivot melody (C7b9 -> F minor): dramatic rising pickup to F5!
-violin.addNote("E5", b(48, 0), 1.4, 112);
-violin.addNote("G5", b(48, 1.5), 0.7, 116);
-violin.addNote("E5", b(48, 2.25), 0.7, 118);
-flute.addNote("E5", b(48, 0), 1.4, 108);
-flute.addNote("G5", b(48, 1.5), 1.4, 116);
-trumpet.addNote("E4", b(48, 0), 1.4, 108);
-trumpet.addNote("G4", b(48, 1.5), 1.4, 116);
-
-// Soaring French Horn counter-melody in Theme II
+// Horn counter-melody across bars 37-51 (cuts at bar 52!)
 const HORN_COUNTER_D = [
-  [33, 1.0, 1.9, "A4", 102],
-  [34, 0.0, 0.9, "A4", 100], [34, 1.0, 1.9, "Bb4", 106],
-  [35, 0.0, 1.9, "G4", 104], [35, 2.0, 0.9, "A4", 102],
-  [36, 0.0, 0.9, "G4", 100], [36, 1.0, 1.9, "E4", 98],
-  [37, 0.0, 1.9, "G4", 102], [37, 2.0, 0.9, "A4", 104],
-  [38, 0.0, 1.9, "C5", 108], [38, 2.0, 0.9, "A4", 104],
-  [39, 0.0, 1.9, "Bb4", 108], [39, 2.0, 0.9, "G4", 104],
-  [40, 0.0, 1.9, "A4", 110], [40, 2.0, 0.9, "G4", 106],
-  // Second half
-  [41, 1.0, 1.9, "A4", 108],
-  [42, 0.0, 0.9, "A4", 106], [42, 1.0, 1.9, "Bb4", 110],
-  [43, 0.0, 1.9, "C5", 112], [43, 2.0, 0.9, "G4", 106],
-  [44, 0.0, 1.9, "E4", 104], [44, 2.0, 0.9, "A4", 108],
-  [45, 0.0, 1.9, "F4", 106], [45, 2.0, 0.9, "A4", 108],
-  [46, 0.0, 1.9, "Bb4", 110], [46, 2.0, 0.9, "F4", 106],
-  [47, 0.0, 1.9, "G4", 112], [47, 2.0, 0.9, "Bb4", 114],
-  [48, 0.0, 1.4, "C5", 116], [48, 1.5, 1.4, "Db5", 120],
+  [37, 1.0, 1.9, "A4", 100],
+  [38, 0.0, 0.9, "A4", 98], [38, 1.0, 1.9, "Bb4", 104],
+  [39, 0.0, 1.9, "G4", 102], [39, 2.0, 0.9, "A4", 100],
+  [40, 0.0, 0.9, "G4", 98], [40, 1.0, 1.9, "E4", 96],
+  [41, 0.0, 1.9, "G4", 100], [41, 2.0, 0.9, "A4", 102],
+  [42, 0.0, 1.9, "C5", 106], [42, 2.0, 0.9, "A4", 102],
+  [43, 0.0, 1.9, "Bb4", 106], [43, 2.0, 0.9, "G4", 102],
+  [44, 0.0, 1.9, "A4", 108], [44, 2.0, 0.9, "G4", 104],
+  [45, 1.0, 1.9, "A4", 106],
+  [46, 0.0, 0.9, "A4", 104], [46, 1.0, 1.9, "Bb4", 108],
+  [47, 0.0, 1.9, "C5", 110], [47, 2.0, 0.9, "G4", 104],
+  [48, 0.0, 1.9, "E4", 102], [48, 2.0, 0.9, "A4", 104],
+  [49, 0.0, 1.9, "G4", 104], [49, 2.0, 0.9, "Bb4", 106],
+  [50, 0.0, 1.9, "A4", 108], [50, 2.0, 0.9, "G4", 102],
+  [51, 0.0, 2.6, "F4", 96],
 ];
 for (const [bar, beatOff, dur, noteName, v] of HORN_COUNTER_D) {
   horns.addNote(noteName, b(bar, beatOff), dur, v);
 }
 
-// Accompaniment across Bars 33-48
 for (let i = 0; i < 16; i++) {
-  const bar = 33 + i;
+  const bar = 37 + i;
   const ch = THEME2_CHORDS[i];
   const c = CHORDS[ch];
-  const v = 98 + Math.floor(i / 4) * 3;
+  const isDrop = i === 15; // Bar 52: sudden hush into Eye of the Storm!
+  const v = isDrop ? 56 : 96 + Math.floor(i / 4) * 3;
 
-  // String ensemble lush mid chords + rhythmic re-articulation on beat 2
-  strings.addChord(c.mid.slice(0, 3), b(bar, 0), 1.9, vel(v));
-  strings.addChord(c.mid.slice(0, 3), b(bar, 2.0), 0.95, vel(v - 6));
-
-  // Tremolo churning storm upper harmonics
-  tremolo.addChord([c.mid[1], c.mid[2]], b(bar, 0), 2.9, vel(v - 8));
-
-  // Pizzicato + Harp driving 3/4 waltz pulse
-  addWaltzPizz(bar, ch, v - 2);
-  addHarpWaltz(bar, ch, v - 4, "storm");
-
-  // Low strings & brass foundation
-  contrabass.addNote(c.bass, b(bar, 0), 2.7, vel(v + 6));
-  cello.addNote(c.low[0], b(bar, 0), 0.95, vel(v + 2));
-  cello.addNote(c.low[1], b(bar, 1.0), 0.95, vel(v - 2));
-  cello.addNote(c.mid[0], b(bar, 2.0), 0.95, vel(v));
-  bassoon.addNote(c.low[0], b(bar, 0), 2.8, vel(v - 4));
-  const tbBassD = midi(c.bass) < 40 ? midi(c.bass) + 12 : midi(c.bass);
-  trombone.addChord([tbBassD, c.low[1]], b(bar, 0), 1.9, vel(v - 4));
-  trombone.addChord([c.low[0], c.low[1]], b(bar, 2.0), 0.9, vel(v - 8));
-
-  // Timpani & Percussion
-  const timpPitch = c.bass.replace("1", "2");
-  addTimpaniWaltz(bar, timpPitch, v, i === 7 || i === 15);
-  perc.addNote(BD, b(bar, 0), 0.5, vel(v + 4));
-  perc.addNote(SD, b(bar, 1.0), 0.3, vel(v - 14));
-  perc.addNote(SD, b(bar, 2.0), 0.3, vel(v - 10));
-  if (i === 15) {
-    // Huge pivot roll into F minor climax
-    for (let k = 0; k < 6; k++) {
-      perc.addNote(SD, b(bar, k * 0.5), 0.25, vel(88 + k * 6));
-    }
+  if (!isDrop) {
+    strings.addChord(c.mid.slice(0, 3), b(bar, 0), 1.9, vel(v));
+    strings.addChord(c.mid.slice(0, 3), b(bar, 2.0), 0.95, vel(v - 6));
+    tremolo.addChord([c.mid[1], c.mid[2]], b(bar, 0), 2.9, vel(v - 10));
+    addWaltzPizz(bar, ch, v - 2);
+    addHarpWaltz(bar, ch, v - 4, "storm");
+    contrabass.addNote(c.bass, b(bar, 0), 2.7, vel(v + 4));
+    cello.addNote(c.low[0], b(bar, 0), 0.95, vel(v));
+    cello.addNote(c.low[1], b(bar, 1.0), 0.95, vel(v - 2));
+    cello.addNote(c.mid[0], b(bar, 2.0), 0.95, vel(v));
+    bassoon.addNote(c.low[0], b(bar, 0), 2.8, vel(v - 4));
+    trombone.addChord([safeTromboneBass(c.bass), c.low[1]], b(bar, 0), 1.9, vel(v - 4));
+    trombone.addChord([c.low[0], c.low[1]], b(bar, 2.0), 0.9, vel(v - 8));
+    const timpPitch = c.bass.replace("1", "2");
+    addTimpaniWaltz(bar, timpPitch, v - 2, i === 7);
+    perc.addNote(BD, b(bar, 0), 0.5, vel(v + 2));
+    perc.addNote(SD, b(bar, 1.0), 0.3, vel(v - 16));
+    perc.addNote(SD, b(bar, 2.0), 0.3, vel(v - 12));
+  } else {
+    // Bar 52: abrupt hushed landing, letting strings & harp ring into solo piano
+    strings.addChord(["D4", "F4", "A4"], b(bar, 0), 2.8, 54);
+    contrabass.addNote("D2", b(bar, 0), 2.5, 58);
+    harp.addChord(["D3", "A3", "D4", "F4", "A4"], b(bar, 0), 2.8, 62, 0.06);
+    timpani.addNote("D2", b(bar, 0), 1.5, 68);
   }
 }
 
 // ===========================================================================
-// SECTION E: Storm Climax — The Tempest in F Minor (Bars 49–64, Beats 144–192, ff -> fff)
-// Transposed up +3 semitones (F minor!), Choir enters, full brass & percussion!
+// SECTION E: Eye of the Storm — Calm Piano Interlude (Bars 53–68, Beats 156–204)
+// Bars 53–60: Solo Grand Piano nocturne/waltz (pp -> mp) with sparse cello/flute echoes
+// Bars 61–68: Piano + creeping storm strings building through C7b9 into F minor climax!
+// ===========================================================================
+const PIANO_CALM_CHORDS = [
+  "Dm9", "Bbmaj7", "C6", "Am7",
+  "Gm9", "Fmaj7", "Em7b5", "A7sus4",
+];
+const PIANO_BUILD_CHORDS = [
+  "Dm", "Bb", "Gm7", "C7",
+  "Fm/C", "Db", "Bbm7", "C7b9",
+];
+
+// Piano right-hand lyrical, rhythmically arranged melody (Bars 53–60)
+const PIANO_MELODY_CALM = [
+  // Stretched, tender ballad-waltz phrasing of the Song of Storms motif
+  [53, 0.0, 0.95, "D4", 66], [53, 1.0, 0.95, "F4", 70], [53, 2.0, 0.95, "A4", 72],
+  [54, 0.0, 1.9, "D5", 78], [54, 2.0, 0.95, "C5", 70],
+  [55, 0.0, 1.4, "E5", 76], [55, 1.5, 0.45, "F5", 72], [55, 2.0, 0.95, "E5", 70],
+  [56, 0.0, 0.95, "C5", 68], [56, 1.0, 1.9, "A4", 66],
+  // Tender re-contoured second phrase
+  [57, 0.0, 0.95, "A4", 70], [57, 1.0, 0.95, "Bb4", 74], [57, 2.0, 0.95, "D5", 78],
+  [58, 0.0, 1.9, "C5", 76], [58, 2.0, 0.95, "A4", 70],
+  [59, 0.0, 0.95, "G4", 70], [59, 1.0, 0.95, "F4", 68], [59, 2.0, 0.95, "G4", 72],
+  [60, 0.0, 1.9, "E4", 68], [60, 2.0, 0.95, "A4", 72],
+];
+for (const [bar, beatOff, dur, noteName, v] of PIANO_MELODY_CALM) {
+  piano.addNote(noteName, b(bar, beatOff), dur * 1.05, v);
+}
+
+// Piano left-hand rolling 3/4 nocturne accompaniment (Bars 53–60) + sustain pedal per bar
+for (let i = 0; i < 8; i++) {
+  const bar = 53 + i;
+  const ch = PIANO_CALM_CHORDS[i];
+  const c = CHORDS[ch];
+  const v = 54 + i * 2;
+  // Clean sustain pedal reset on each bar
+  piano.setCC(64, b(bar, 0.05), 110);
+  piano.setCC(64, b(bar, 2.85), 0);
+
+  piano.addNote(c.bass, b(bar, 0.0), 2.7, vel(v, 4));
+  piano.addNote(c.low[1], b(bar, 0.5), 2.2, vel(v, -4));
+  piano.addNote(c.mid[0], b(bar, 1.0), 1.8, vel(v, -2));
+  piano.addNote(c.mid[1], b(bar, 1.5), 1.3, vel(v, -6));
+  piano.addNote(c.mid[2], b(bar, 2.0), 0.9, vel(v, -4));
+}
+
+// Sparse solo Cello & Flute echoes during the calm piano section (Bars 55–60)
+cello.rampCC(11, b(53, 0), b(61, 0), 56, 74, 1.0);
+flute.rampCC(11, b(53, 0), b(61, 0), 54, 72, 1.0);
+cello.addNote("E3", b(55, 1.0), 1.9, 64);
+cello.addNote("A3", b(56, 1.0), 1.9, 66);
+cello.addNote("G3", b(57, 0.0), 2.8, 68);
+cello.addNote("F3", b(58, 0.0), 2.8, 66);
+cello.addNote("E3", b(59, 0.0), 2.8, 66);
+cello.addNote("A3", b(60, 0.0), 2.8, 70);
+
+flute.addNote("E5", b(56, 1.0), 1.8, 62);
+flute.addNote("A5", b(58, 1.0), 1.8, 64);
+flute.addNote("E5", b(60, 1.0), 1.8, 66);
+
+// Hushed distant tremolo shimmer under bars 57–60
+tremolo.rampCC(11, b(57, 0), b(61, 0), 30, 56, 1.0);
+tremolo.addChord(["A5", "D6"], b(57, 0), 11.8, 48);
+
+// Bars 61–68: Piano turns urgent & orchestral storm creeps back in, pivoting to F minor!
+strings.rampCC(11, b(61, 0), b(69, 0), 52, 114, 0.5);
+tremolo.rampCC(11, b(61, 0), b(69, 0), 56, 112, 0.5);
+horns.rampCC(11, b(61, 0), b(69, 0), 66, 114, 0.5);
+trombone.rampCC(11, b(65, 0), b(69, 0), 76, 112, 0.5);
+cello.rampCC(11, b(61, 0), b(69, 0), 74, 114, 0.5);
+flute.rampCC(11, b(61, 0), b(69, 0), 72, 114, 0.5);
+violin.rampCC(11, b(61, 0), b(69, 0), 66, 116, 0.5);
+trumpet.rampCC(11, b(67, 0), b(69, 0), 86, 114, 0.5);
+
+for (let i = 0; i < 8; i++) {
+  const bar = 61 + i;
+  const ch = PIANO_BUILD_CHORDS[i];
+  const c = CHORDS[ch];
+  const v = 76 + i * 5;
+
+  // Piano driving 8th-note arpeggios + rising melodic octaves
+  piano.setCC(64, b(bar, 0.05), 90);
+  piano.setCC(64, b(bar, 2.85), 0);
+  piano.addNote(c.bass, b(bar, 0.0), 1.4, vel(v, 8));
+  for (let k = 0; k < 6; k++) {
+    piano.addNote(c.arp[k % c.arp.length], b(bar, k * 0.5), 0.5, vel(v, k === 0 ? 6 : -4));
+  }
+  // Piano right-hand rising octave declarations
+  const topNote = ["D5", "F5", "G5", "Bb5", "Ab5", "Db5", "F5", "G5"][i];
+  piano.addChord([topNote, midi(topNote) + 12], b(bar, 0.0), 1.4, vel(v, 10));
+  piano.addChord([topNote, midi(topNote) + 12], b(bar, 1.5), 1.3, vel(v, 6));
+
+  // Creeping orchestral storm layers
+  const ost = [c.mid[0], c.mid[1], c.mid[2], c.mid[1], c.mid[2], c.mid[0]];
+  for (let k = 0; k < 6; k++) {
+    strings.addNote(ost[k], b(bar, k * 0.5), 0.42, vel(v - 6, k === 0 ? 10 : -4));
+    if (i >= 4) {
+      violin.addNote(midi(ost[k]) + 12, b(bar, k * 0.5), 0.42, vel(v - 2, k === 0 ? 10 : -2));
+    }
+  }
+  tremolo.addChord(c.mid.map((n) => midi(n) + 12), b(bar, 0), 2.9, vel(v - 10));
+  addWaltzPizz(bar, ch, v - 4);
+  addHarpWaltz(bar, ch, v - 4, "storm");
+
+  contrabass.addNote(c.bass, b(bar, 0), 2.7, vel(v + 2));
+  cello.addNote(c.low[0], b(bar, 0), 1.4, vel(v));
+  cello.addNote(c.low[1], b(bar, 1.5), 1.4, vel(v + 2));
+  bassoon.addNote(c.low[0], b(bar, 0), 2.8, vel(v - 6));
+  horns.addChord([c.low[1], c.mid[0]], b(bar, 0), 2.8, vel(v - 2));
+
+  if (i >= 4) {
+    trombone.addChord([safeTromboneBass(c.bass), c.low[1]], b(bar, 0), 2.8, vel(v - 4));
+    perc.addNote(BD, b(bar, 0), 0.5, vel(v));
+    perc.addNote(SD, b(bar, 1.0), 0.3, vel(v - 14));
+    perc.addNote(SD, b(bar, 2.0), 0.3, vel(v - 10));
+  }
+  const timpPitch = c.bass.replace("1", "2");
+  addTimpaniWaltz(bar, timpPitch, v, i >= 6);
+  if (i === 7) {
+    // Huge snare roll + trumpet launch into F minor Climax!
+    for (let k = 0; k < 6; k++) {
+      perc.addNote(SD, b(bar, k * 0.5), 0.25, vel(88 + k * 6));
+    }
+    trumpet.addNote("E4", b(68, 0.0), 1.4, 108);
+    trumpet.addNote("G4", b(68, 1.5), 1.4, 116);
+    flute.addNote("E5", b(68, 0.0), 1.4, 108);
+    flute.addNote("G5", b(68, 1.5), 1.4, 116);
+  }
+}
+// Ensure piano pedal is off after bar 68
+piano.setCC(64, b(69, 0.0), 0);
+
+// ===========================================================================
+// SECTION F: Storm Climax — The Tempest in F Minor (Bars 69–84, Beats 204–252, ff -> fff)
+// Earned after the quiet piano interlude! Arranged melody peaking at Bb5!
 // ===========================================================================
 const CLIMAX_CHORDS = [
   "Fm", "Db", "Eb", "Cm",
@@ -786,91 +945,77 @@ const CLIMAX_CHORDS = [
   "Db", "Bbm7", "Edim7", "A7b9",
 ];
 
-// Crash cymbals at climax peaks
-perc.addNote(CRASH, b(49, 0), 2.8, 122);
-perc.addNote(CRASH, b(57, 0), 2.8, 124);
-perc.addNote(CRASH, b(63, 0), 2.8, 120);
+perc.addNote(CRASH, b(69, 0), 2.8, 122);
+perc.addNote(CRASH, b(77, 0), 2.8, 124);
+perc.addNote(CRASH, b(83, 0), 2.8, 120);
 
-// Max dynamic swells
-flute.rampCC(11, b(49, 0), b(65, 0), 118, 125, 1.0);
-violin.rampCC(11, b(49, 0), b(65, 0), 120, 127, 1.0);
-trumpet.rampCC(11, b(49, 0), b(65, 0), 116, 125, 1.0);
-strings.rampCC(11, b(49, 0), b(65, 0), 116, 124, 1.0);
-horns.rampCC(11, b(49, 0), b(65, 0), 116, 126, 1.0);
-trombone.rampCC(11, b(49, 0), b(65, 0), 114, 124, 1.0);
-tremolo.rampCC(11, b(49, 0), b(65, 0), 112, 122, 1.0);
-choir.rampCC(11, b(49, 0), b(57, 0), 86, 114, 0.5);
-choir.rampCC(11, b(57, 0), b(65, 0), 114, 122, 0.5);
-cello.rampCC(11, b(49, 0), b(65, 0), 114, 124, 1.0);
+flute.rampCC(11, b(69, 0), b(85, 0), 116, 125, 1.0);
+violin.rampCC(11, b(69, 0), b(85, 0), 118, 127, 1.0);
+trumpet.rampCC(11, b(69, 0), b(85, 0), 116, 125, 1.0);
+strings.rampCC(11, b(69, 0), b(85, 0), 116, 124, 1.0);
+horns.rampCC(11, b(69, 0), b(85, 0), 116, 126, 1.0);
+trombone.rampCC(11, b(69, 0), b(85, 0), 114, 124, 1.0);
+tremolo.rampCC(11, b(69, 0), b(85, 0), 112, 122, 1.0);
+choir.rampCC(11, b(69, 0), b(77, 0), 86, 114, 0.5);
+choir.rampCC(11, b(77, 0), b(85, 0), 114, 124, 0.5);
+cello.rampCC(11, b(69, 0), b(85, 0), 114, 124, 1.0);
+oboe.rampCC(11, b(69, 0), b(85, 0), 104, 116, 1.0);
 
-// Lead melody in F minor (+3 semitones) for bars 49-62 (barIdx 0..13)
-// Violin & Trumpet & Oboe in heroic F4–Ab5 register; Flute & String Ensemble soar an octave above (capped cleanly)
-emitMelody(violin, 49, THEME_DM, { transpose: 3, baseVel: 114, legato: 1.02, startBarIdx: 0, endBarIdx: 14 });
-emitMelody(strings, 49, THEME_DM, { transpose: 15, baseVel: 106, legato: 1.02, startBarIdx: 0, endBarIdx: 14 });
-emitMelody(flute, 49, THEME_DM, { transpose: 15, baseVel: 106, legato: 1.0, startBarIdx: 0, endBarIdx: 14 });
-emitMelody(trumpet, 49, THEME_DM, { transpose: 3, baseVel: 110, legato: 0.96, startBarIdx: 0, endBarIdx: 14 });
-emitMelody(oboe, 49, THEME_DM, { transpose: 3, baseVel: 100, legato: 1.0, startBarIdx: 0, endBarIdx: 14 });
+// Arranged F-minor climax melody: Violin + Trumpet + Oboe in heroic F4–Bb5, Flute & Strings 8va (capped <= Bb6? Let's keep Strings & Flute in F4–Bb5/F5–Ab6 safely!)
+emitMelody(violin, 69, THEME_CLIMAX_FM, { transpose: 0, baseVel: 114, legato: 1.02 });
+emitMelody(trumpet, 69, THEME_CLIMAX_FM, { transpose: 0, baseVel: 112, legato: 0.96 });
+emitMelody(oboe, 69, THEME_CLIMAX_FM, { transpose: 0, baseVel: 102, legato: 1.0 });
+emitMelody(strings, 69, THEME_CLIMAX_FM, { transpose: 12, baseVel: 106, legato: 1.02 });
+emitMelody(flute, 69, THEME_CLIMAX_FM, { transpose: 12, baseVel: 106, legato: 1.0 });
 
-// Bars 63-64: Dramatic cliffhanger return pivot (Edim7 -> A7b9 -> Dm!)
-violin.addNote("Bb5", b(63, 0), 1.4, 118);
-violin.addNote("Db6", b(63, 1.5), 1.4, 122);
-violin.addNote("E6", b(64, 0), 2.8, 125);
+// Bars 83–84: Dramatic cliffhanger return pivot (Edim7 -> A7b9 -> Dm!)
+violin.addNote("Bb5", b(83, 0), 1.4, 118);
+violin.addNote("Db6", b(83, 1.5), 1.4, 122);
+violin.addNote("E6", b(84, 0), 2.8, 126);
 
-flute.addNote("Bb5", b(63, 0), 1.4, 114);
-flute.addNote("Db6", b(63, 1.5), 1.4, 118);
-flute.addNote("E6", b(64, 0), 2.8, 122);
+flute.addNote("Bb5", b(83, 0), 1.4, 114);
+flute.addNote("Db6", b(83, 1.5), 1.4, 118);
+flute.addNote("E6", b(84, 0), 2.8, 122);
 
-strings.addNote("Bb5", b(63, 0), 1.4, 112);
-strings.addNote("Db6", b(63, 1.5), 1.4, 116);
-strings.addNote("E6", b(64, 0), 2.8, 120);
+strings.addNote("Bb5", b(83, 0), 1.4, 112);
+strings.addNote("Db6", b(83, 1.5), 1.4, 116);
+strings.addNote("E6", b(84, 0), 2.8, 120);
 
-trumpet.addNote("Bb4", b(63, 0), 1.4, 114);
-trumpet.addNote("Db5", b(63, 1.5), 1.4, 118);
-trumpet.addNote("E5", b(64, 0), 2.8, 124);
+trumpet.addNote("Bb4", b(83, 0), 1.4, 114);
+trumpet.addNote("Db5", b(83, 1.5), 1.4, 118);
+trumpet.addNote("E5", b(84, 0), 2.8, 124);
 
-// Celesta high bell accents on storm downbeats
-for (const bar of [49, 53, 57, 61, 63, 64]) {
-  const c = CHORDS[CLIMAX_CHORDS[bar - 49]];
+for (const bar of [69, 73, 77, 81, 83, 84]) {
+  const c = CHORDS[CLIMAX_CHORDS[bar - 69]];
   celesta.addChord(c.mid.map((n) => midi(n) + 12), b(bar, 0), 1.5, 96);
 }
 
-// Accompaniment + Choir + Brass across Bars 49-64
 for (let i = 0; i < 16; i++) {
-  const bar = 49 + i;
+  const bar = 69 + i;
   const ch = CLIMAX_CHORDS[i];
   const c = CHORDS[ch];
   const v = 110 + (i >= 8 ? 6 : 0);
 
-  // Choir Aahs epic sustained storm chords
   choir.addChord(c.mid.slice(0, 3), b(bar, 0), 2.95, vel(v - 6));
 
-  // String ensemble driving 8th-note inner storm pulse
   for (let k = 0; k < 6; k++) {
-    const p = c.mid[k % c.mid.length];
-    strings.addNote(p, b(bar, k * 0.5), 0.44, vel(v - 4, k === 0 ? 10 : -4));
+    strings.addNote(c.mid[k % c.mid.length], b(bar, k * 0.5), 0.44, vel(v - 4, k === 0 ? 10 : -4));
   }
-
-  // Tremolo high storm wall
   tremolo.addChord(c.mid.map((n) => midi(n) + 12), b(bar, 0), 2.95, vel(v - 6));
 
-  // French horns heroic octave/fifth punches + counter-line
   horns.addChord([c.low[1], c.mid[0]], b(bar, 0), 1.4, vel(v));
   horns.addChord([c.mid[0], c.mid[2]], b(bar, 1.5), 1.4, vel(v + 2));
 
-  // Trombone & Low Strings heavy thunder
-  const tbBassE = midi(c.bass) < 40 ? midi(c.bass) + 12 : midi(c.bass);
-  trombone.addChord([tbBassE, c.low[1]], b(bar, 0), 2.8, vel(v));
+  trombone.addChord([safeTromboneBass(c.bass), c.low[1]], b(bar, 0), 2.8, vel(v));
   contrabass.addNote(c.bass, b(bar, 0), 2.8, vel(v + 6));
   cello.addNote(c.low[0], b(bar, 0), 0.95, vel(v + 2));
   cello.addNote(c.low[1], b(bar, 1.0), 0.95, vel(v));
   cello.addNote(c.mid[0], b(bar, 2.0), 0.95, vel(v + 2));
   bassoon.addNote(c.low[0], b(bar, 0), 2.8, vel(v - 4));
 
-  // Harp & Pizzicato storm drive
   addHarpWaltz(bar, ch, v - 4, "storm");
   addWaltzPizz(bar, ch, v - 4);
 
-  // Timpani & Percussion
   const timpPitch = c.bass.replace("1", "2");
   addTimpaniWaltz(bar, timpPitch, v + 4, i === 7 || i >= 14);
   perc.addNote(BD, b(bar, 0), 0.5, vel(v + 6));
@@ -886,149 +1031,128 @@ for (let i = 0; i < 16; i++) {
 }
 
 // ===========================================================================
-// SECTION F: Aftermath & Resolution — D Minor Reprise (Bars 65–80, Beats 192–240, ff -> p)
-// Massive release at Bar 65, then gradually peeling away layers as storm passes
+// SECTION G: Compact Resolution & Windmill Coda (Bars 85–96, Beats 252–288, ff -> pp)
+// Bars 85–90: Cathartic D minor release peeling quickly to Piano & Oboe
+// Bars 91–96: Lone Windmill motif (Dm–Em–F–Em–Dm) + 1-bar decay tail at bar 96
 // ===========================================================================
-const REPRISE_CHORDS = [
-  "Dm", "Bb", "C", "Am",
-  "Dm", "F", "Gm7", "A7",
-  "Dm", "Bb", "C", "Am",
-  "Bb", "A7", "Dm", "Dm",
-];
+const RESOLVE_CHORDS = ["Dm", "Bb", "Gm7", "A7sus4", "Dm", "Em"];
+perc.addNote(CRASH, b(85, 0), 2.8, 120);
 
-perc.addNote(CRASH, b(65, 0), 2.8, 120);
+violin.rampCC(11, b(85, 0), b(91, 0), 118, 60, 0.5);
+flute.rampCC(11, b(85, 0), b(91, 0), 114, 62, 0.5);
+trumpet.rampCC(11, b(85, 0), b(87, 0), 114, 72, 0.5);
+horns.rampCC(11, b(85, 0), b(89, 0), 114, 64, 0.5);
+trombone.rampCC(11, b(85, 0), b(87, 0), 112, 66, 0.5);
+choir.rampCC(11, b(85, 0), b(89, 0), 114, 46, 0.5);
+strings.rampCC(11, b(85, 0), b(95, 0), 112, 48, 1.0);
+tremolo.rampCC(11, b(85, 0), b(96, 0), 104, 26, 1.0);
+cello.rampCC(11, b(85, 0), b(93, 0), 108, 60, 1.0);
+oboe.rampCC(11, b(87, 0), b(91, 0), 82, 60, 0.5);
 
-// Smooth architectural decrescendo across 16 bars!
-violin.rampCC(11, b(65, 0), b(73, 0), 120, 88, 1.0);
-violin.rampCC(11, b(73, 0), b(81, 0), 88, 56, 1.0);
-flute.rampCC(11, b(65, 0), b(73, 0), 116, 86, 1.0);
-flute.rampCC(11, b(73, 0), b(81, 0), 86, 60, 1.0);
-trumpet.rampCC(11, b(65, 0), b(69, 0), 116, 84, 0.5);
-horns.rampCC(11, b(65, 0), b(73, 0), 114, 72, 1.0);
-trombone.rampCC(11, b(65, 0), b(69, 0), 112, 74, 0.5);
-choir.rampCC(11, b(65, 0), b(73, 0), 114, 48, 0.5);
-strings.rampCC(11, b(65, 0), b(81, 0), 114, 54, 1.0);
-tremolo.rampCC(11, b(65, 0), b(81, 0), 108, 42, 1.0);
-cello.rampCC(11, b(65, 0), b(81, 0), 110, 62, 1.0);
-oboe.rampCC(11, b(73, 0), b(81, 0), 82, 62, 1.0);
+// Cathartic closing phrase (Bars 85–89)
+violin.addNote("D6", b(85, 0), 2.8, 114);
+violin.addNote("F5", b(86, 0), 1.9, 98);
+violin.addNote("D5", b(86, 2.0), 0.9, 90);
+flute.addNote("D6", b(85, 0), 2.8, 110);
+flute.addNote("F5", b(86, 0), 2.8, 92);
+trumpet.addNote("D5", b(85, 0), 2.6, 112);
 
-// Melody handoff:
-// Bars 65-68: Full Tutti (Violin + Flute + Trumpet)
-emitMelody(violin, 65, THEME_DM, { transpose: 12, baseVel: 112, legato: 1.02, startBarIdx: 0, endBarIdx: 8 });
-emitMelody(flute, 65, THEME_DM, { transpose: 12, baseVel: 106, legato: 1.0, startBarIdx: 0, endBarIdx: 8 });
-emitMelody(trumpet, 65, THEME_DM, { transpose: 0, baseVel: 102, legato: 0.96, startBarIdx: 0, endBarIdx: 4 });
-// Bars 73-80: Intimate Oboe + soft Flute unison return
-emitMelody(oboe, 65, THEME_DM, { transpose: 0, baseVel: 82, legato: 1.0, startBarIdx: 8, endBarIdx: 16 });
-emitMelody(flute, 65, THEME_DM, { transpose: 12, baseVel: 66, legato: 1.0, startBarIdx: 8, endBarIdx: 16 });
+// Oboe + Piano gently close the phrase across bars 87–89
+oboe.addNote("G4", b(87, 0), 0.95, 80);
+oboe.addNote("F4", b(87, 1.0), 0.95, 76);
+oboe.addNote("G4", b(87, 2.0), 0.95, 74);
+oboe.addNote("A4", b(88, 0), 1.9, 76);
+oboe.addNote("E4", b(88, 2.0), 0.9, 70);
+oboe.addNote("D4", b(89, 0), 2.6, 66);
 
-for (let i = 0; i < 16; i++) {
-  const bar = 65 + i;
-  const ch = REPRISE_CHORDS[i];
+piano.setCC(64, b(87, 0.05), 100);
+piano.setCC(64, b(88, 2.85), 0);
+piano.setCC(64, b(89, 0.05), 100);
+piano.setCC(64, b(90, 2.85), 0);
+piano.addChord(["G2", "D3", "Bb3", "F4", "G4"], b(87, 0), 2.8, 72, 0.05);
+piano.addChord(["A2", "E3", "G3", "D4", "A4"], b(88, 0), 1.8, 70, 0.05);
+piano.addChord(["A2", "E3", "G3", "C#4", "E4"], b(88, 2.0), 0.9, 64, 0.04);
+piano.addChord(["D2", "A2", "D3", "F4", "A4"], b(89, 0), 2.8, 62, 0.06);
+
+for (let i = 0; i < 6; i++) {
+  const bar = 85 + i;
+  const ch = RESOLVE_CHORDS[i];
   const c = CHORDS[ch];
-  const v = Math.round(108 - i * 3.2);
+  const v = 108 - i * 10;
 
-  // Sustained strings throughout, thinning in velocity
-  strings.addChord(c.mid.slice(0, 3), b(bar, 0), 2.9, vel(v - 6));
-  tremolo.addNote(midi(c.mid[2]) + 12, b(bar, 0), 2.9, vel(v - 14));
+  strings.addChord(c.mid.slice(0, 3), b(bar, 0), 2.9, vel(v - 8));
+  addHarpWaltz(bar, ch, vel(v - 10), i < 2 ? "rising" : "swirl");
+  addWaltzPizz(bar, ch, vel(v - 8));
+  contrabass.addNote(c.bass, b(bar, 0), 2.7, vel(v - 6));
+  cello.addNote(c.low[0], b(bar, 0), 2.7, vel(v - 8));
 
-  // Choir & Horns fade out after bar 72
-  if (i < 8) {
-    choir.addChord(c.mid.slice(0, 3), b(bar, 0), 2.9, vel(v - 10));
-    horns.addChord([c.low[1], c.mid[0]], b(bar, 0), 2.8, vel(v - 4));
-  }
-  // Trombone & Percussion pull out after bar 68
   if (i < 4) {
-    const tbBassF = midi(c.bass) < 40 ? midi(c.bass) + 12 : midi(c.bass);
-    trombone.addChord([tbBassF, c.low[1]], b(bar, 0), 2.8, vel(v - 6));
-    perc.addNote(BD, b(bar, 0), 0.5, vel(v));
-    perc.addNote(SD, b(bar, 1.0), 0.3, vel(v - 18));
-    perc.addNote(SD, b(bar, 2.0), 0.3, vel(v - 14));
+    choir.addChord(c.mid.slice(0, 3), b(bar, 0), 2.8, vel(v - 12));
+    horns.addChord([c.low[1], c.mid[0]], b(bar, 0), 2.8, vel(v - 6));
   }
-  // Timpani gently subsides through bar 72
-  if (i < 8) {
+  if (i < 2) {
+    trombone.addChord([safeTromboneBass(c.bass), c.low[1]], b(bar, 0), 2.7, vel(v - 8));
+    perc.addNote(BD, b(bar, 0), 0.5, vel(v));
     const timpPitch = c.bass.replace("1", "2");
     addTimpaniWaltz(bar, timpPitch, vel(v - 6), false);
   }
-
-  // Harp & Pizzicato soften back to waltz feel
-  addHarpWaltz(bar, ch, vel(v - 8), i < 8 ? "rising" : "swirl");
-  addWaltzPizz(bar, ch, vel(v - 6));
-
-  // Low strings & bassoon warm resolution
-  contrabass.addNote(c.bass, b(bar, 0), 2.7, vel(v - 4));
-  cello.addNote(c.low[0], b(bar, 0), 1.9, vel(v - 4));
-  cello.addNote(c.low[1], b(bar, 2.0), 0.9, vel(v - 8));
-  bassoon.addNote(c.low[0], b(bar, 0), 2.8, vel(v - 10));
 }
 
-// ===========================================================================
-// SECTION G: Coda — The Windmill Turns Alone (Bars 81–88, Beats 240–264, p -> pp)
-// Mirrors Intro: Dm | Em | F | Em | Dm | Em | Dm | (decay tail)
-// ===========================================================================
-const CODA_CHORDS = ["Dm", "Em", "F", "Em", "Dm", "Em", "Dm"];
+// Bars 91–96: Lone Windmill Coda (Dm | Em | F | Em | Dm | decay tail)
+const CODA_CHORDS = ["Dm", "Em", "F", "Em", "Dm"];
+tremolo.addChord(["A5", "D6"], b(91, 0), 14.5, 44);
 
-// High tremolo wind dies back down to match Beat 0 (CC 11 = 26)
-tremolo.addChord(["A5", "D6"], b(81, 0), 20.5, 48);
-tremolo.rampCC(11, b(81, 0), b(88, 0), 42, 26, 1.0);
-
-for (let i = 0; i < 7; i++) {
-  const bar = 81 + i;
+for (let i = 0; i < 5; i++) {
+  const bar = 91 + i;
   const ch = CODA_CHORDS[i];
   const c = CHORDS[ch];
-  const baseV = 66 - i * 5;
+  const baseV = 64 - i * 5;
 
-  if (i < 6) {
+  if (i < 4) {
     celesta.addNote(midi(c.mid[0]) + 12, b(bar, 0), 0.9, vel(baseV, 4));
     celesta.addNote(midi(c.mid[1]) + 12, b(bar, 1.0), 0.9, vel(baseV, -2));
     celesta.addNote(midi(c.mid[2]) + 12, b(bar, 2.0), 0.9, vel(baseV, 0));
     addHarpWaltz(bar, ch, baseV - 4, "swirl");
     addWaltzPizz(bar, ch, baseV - 2);
-    if (i < 4) {
+    if (i < 2) {
       contrabass.addNote(c.bass, b(bar, 0), 2.6, vel(baseV - 6));
       cello.addNote(c.low[1], b(bar, 0), 2.6, vel(baseV - 6));
     }
   } else {
-    // Bar 87: final quiet Dm resolution (Bar 88 left as clean decay tail!)
-    celesta.addChord(["D5", "F5", "A5", "D6"], b(87, 0), 2.6, 52, 0.08);
-    harp.addChord(["D3", "A3", "D4", "F4", "A4"], b(87, 0), 2.6, 48, 0.06);
-    pizz.addNote("D3", b(87, 0), 0.8, 50);
-    contrabass.addNote("D2", b(87, 0), 2.5, 48);
-    strings.addChord(["D4", "F4", "A4"], b(87, 0), 2.5, 46);
+    // Bar 95: final quiet Dm chord (Bar 96 left as clean 1-bar decay tail)
+    celesta.addChord(["D5", "F5", "A5", "D6"], b(95, 0), 2.6, 50, 0.08);
+    harp.addChord(["D3", "A3", "D4", "F4", "A4"], b(95, 0), 2.6, 46, 0.06);
+    pizz.addNote("D3", b(95, 0), 0.8, 48);
+    contrabass.addNote("D2", b(95, 0), 2.5, 46);
+    strings.addChord(["D4", "F4", "A4"], b(95, 0), 2.5, 44);
   }
 }
 
-// Match loop-out CC 11 values at Beat 264 to Beat 0 so looping is seamless
-for (const t of allExprTracks) {
-  const startVal = t === tremolo ? 26
-    : t === strings ? 52
-    : t === choir ? 45
-    : t === horns ? 60
-    : t === trombone ? 60
-    : t === bassoon ? 62
-    : t === cello ? 64
-    : 72;
-  t.setCC(11, b(89, 0), startVal);
+// Match loop-out CC values at Beat 288 to Beat 0 so looping wraps cleanly
+const TOTAL_BARS = 96;
+const TOTAL_BEATS = TOTAL_BARS * BEATS_PER_BAR; // 288
+
+for (const [t, v] of START_CC11.entries()) {
+  t.setCC(11, TOTAL_BEATS, v);
 }
+piano.setCC(64, TOTAL_BEATS, 0);
 
 // ---------------------------------------------------------------------------
 // Assemble SharedProject
 // ---------------------------------------------------------------------------
-const TOTAL_BARS = 88;
-const TOTAL_BEATS = TOTAL_BARS * BEATS_PER_BAR; // 264
-
 const project = {
   title: "Song of Storms (Orchestral)",
   comment: [
     "Dramatic orchestral arrangement of Koji Kondo's *Song of Storms* (Ocarina of Time), 3/4 waltz at 168 BPM.",
     "",
-    "### Form (88 bars)",
+    "### Form (96 bars)",
     "- **Intro (1–8):** Eerie D Dorian windmill vamp (`Dm–Em–F–Em`) on celesta, harp, pizzicato, and distant tremolo wind.",
-    "- **Theme I (9–24):** Oboe states the theme with cello counter-melody; flute, violin, horns, and timpani join on the repeat.",
-    "- **Bridge (25–32):** Driving 8th-note storm ostinato, horn motif quotes, hemiola punches, and snare/timpani buildup.",
-    "- **Theme II (33–48):** Full orchestral D minor statement with trumpet attack doubling, soaring horn counter-line, and `C7b9` pivot.",
-    "- **Storm Climax (49–64):** Modulated up a minor 3rd to F minor with choir, full brass, percussion, and `Edim7 -> A7b9` return.",
-    "- **Reprise (65–80):** Cathartic crash back into D minor, peeling layers down to oboe, flute, harp, and soft strings.",
-    "- **Coda (81–88):** Return of the lone windmill motif with a 1-bar decay tail for clean looping.",
+    "- **Theme I (9–24):** Faithful statement on oboe with cello counter-melody; flute, violin, horns, and timpani lift the repeat.",
+    "- **Pre-Chorus / Development (25–36):** New melodic sequence spun from the motif (`Dm–Gm–C–F–Bb–Gm7–Edim7–A7`) with hemiola horn punches.",
+    "- **Theme II (37–52):** Arranged D minor melody with ornamental turns and a soaring `G5` peak, then an abrupt hushed drop at bar 52.",
+    "- **Eye of the Storm (53–68):** Calm Acoustic Grand Piano solo waltz with sparse cello/flute echoes, rebuilding through `C7b9` into F minor.",
+    "- **Storm Climax (69–84):** Arranged F minor tutti with choir, full brass, and percussion peaking at `Bb5`, returning via `Edim7 -> A7b9`.",
+    "- **Resolution & Coda (85–96):** Compact D minor release dissolving into the lone celesta windmill with a 1-bar decay tail.",
   ].join("\n"),
   tempo: 168,
   timeSignature: { numerator: 3, denominator: 4 },
@@ -1040,16 +1164,16 @@ const project = {
   locators: [
     { beat: b(1), label: "Intro (Windmill)" },
     { beat: b(9), label: "Theme I (Gathering Clouds)" },
-    { beat: b(25), label: "Bridge (Rising Wind)" },
-    { beat: b(33), label: "Theme II (Storm Breaks)" },
-    { beat: b(49), label: "Climax (F Minor Tempest)" },
-    { beat: b(65), label: "Reprise (Aftermath)" },
-    { beat: b(81), label: "Coda (Windmill Alone)" },
+    { beat: b(25), label: "Pre-Chorus (Development)" },
+    { beat: b(37), label: "Theme II (First Surge)" },
+    { beat: b(53), label: "Eye of the Storm (Piano)" },
+    { beat: b(69), label: "Climax (F Minor Tempest)" },
+    { beat: b(85), label: "Resolution & Coda" },
   ],
   midiTracks: [
     flute, oboe, bassoon,
     trumpet, horns, trombone,
-    choir, celesta, harp,
+    choir, piano, celesta, harp,
     violin, strings, tremolo, pizz, cello, contrabass,
     timpani, perc,
   ].map((t) => t.build()),
